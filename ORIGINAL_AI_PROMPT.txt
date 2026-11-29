@@ -11,7 +11,7 @@ Produce editorial-style violin plots with quartiles and mean marked. Include the
 2. Cleaning
    - Replace -99 with NaN.
 3. Descriptive graphs
-   - Plot fatalities_high ("Peak Fatality Estimate") on a log-adjusted y-axis by year, colored by successful/not successful. Regress the two categories and show confidence intervals.
+   - Plot annual mean fatalities_high (Peak Fatality Estimate) by year on a log-adjusted y-axis, colored by successful/not successful, with confidence intervals. Do not fit a regression.
    - Analysis by year:
      - Copy the original data and group into 1994 or before and after 1994.
      - Calculate the mean fatalities_high in each period and compare avFatal_1994_and_before with avFatal_post_1994.
@@ -28,3 +28,5 @@ Produce editorial-style violin plots with quartiles and mean marked. Include the
    - Save and display the table as an image.
    - Create a violin plot for every pairwise comparison.
    - Create a number-line confidence-interval chart for every pairwise comparison, with pair labels on the y-axis and estimated mean fatality difference and its confidence interval on the x-axis.
+
+No regression or ANOVA analysis is requested.
