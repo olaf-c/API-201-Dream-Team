@@ -187,7 +187,7 @@ for index_a, group_a in enumerate(duration_order):
 pairwise_duration = pd.DataFrame(pairwise_rows)
 number_of_tests = len(pairwise_duration)
 print(f"Duration comparison family size: m={number_of_tests}")
-pairwise_duration["Bonferroni-adjusted p-value (α/m; m=6)"] = np.minimum(
+pairwise_duration["Bonferroni-adjusted p-value (α/m)"] = np.minimum(
     pairwise_duration["Two-tailed p-value"] * number_of_tests, 1.0
 )
 display(pairwise_duration.round(6))
@@ -201,7 +201,7 @@ for excel_row, (_, row) in enumerate(pairwise_duration.iterrows(), start=2):
     for cell in worksheet[excel_row]:
         cell.font = cell.font.copy(
             italic=row["Two-tailed p-value"] < alpha,
-            bold=row["Bonferroni-adjusted p-value (α/m; m=6)"] < alpha,
+            bold=row["Bonferroni-adjusted p-value (α/m)"] < alpha,
         )
 worksheet.column_dimensions["A"].width = 24
 worksheet.column_dimensions["B"].width = 23
@@ -225,7 +225,7 @@ for _, row in pairwise_duration.iterrows():
         f"{row['Difference in means (first − second)']:,.1f}",
         f"{row['Standard error of difference']:,.1f}",
         f"{row['Two-tailed p-value']:.4g}",
-        f"{row['Bonferroni-adjusted p-value (α/m; m=6)']:.4g}",
+        f"{row['Bonferroni-adjusted p-value (α/m)']:.4g}",
     ])
 fig, ax = plt.subplots(figsize=(17, 5.6))
 ax.axis("off")
@@ -235,7 +235,7 @@ fig.text(0.04, 0.91, "Two-sided Welch tests; Bonferroni correction for six durat
          ha="left", color=MUTED, fontsize=9)
 table = ax.table(cellText=formatted_rows,
                  colLabels=["Comparison", "First-group mean", "Second-group mean", "Mean difference",
-                            "SE difference", "Two-tailed p", "Bonferroni-adjusted p (α/m; m=6)"],
+                            "SE difference", "Two-tailed p", "Bonferroni-adjusted p (α/m)"],
                  colWidths=[0.18, 0.14, 0.14, 0.15, 0.15, 0.10, 0.14],
                  cellLoc="left", loc="center")
 table.auto_set_font_size(False)
@@ -251,7 +251,7 @@ for (row_index, column_index), cell in table.get_celld().items():
         cell.set_facecolor("#F1E8E2" if row_index % 2 == 0 else PAPER)
         cell.set_text_props(color=INK,
                             style="italic" if result["Two-tailed p-value"] < alpha else "normal",
-                            weight="bold" if result["Bonferroni-adjusted p-value (α/m; m=6)"] < alpha else "normal")
+                            weight="bold" if result["Bonferroni-adjusted p-value (α/m)"] < alpha else "normal")
 fig.subplots_adjust(left=0.03, right=0.97, top=0.84, bottom=0.08)
 fig.savefig(OUTPUT_DIR / "duration_pairwise_comparisons.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
 plt.show()
