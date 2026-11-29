@@ -1,45 +1,48 @@
-# NAVCO fatality analysis: results summary
+# Results summary
 
-**Analysis revision:** `113acfc` (the current figures are stored under `output_113acfc/`).  
-**Interpretive threshold:** α = 0.05.
+## Data and aggregation
 
-## Prompt summary
+The analysis uses 2,717 annual campaign records across 384 campaign IDs. It replaces `-99` with missing values. One campaign contributes one analysis row: `fatalities_high` is the mean of its nonmissing annual estimates, and each grouping variable is represented by its modal nonmissing annual code. If a campaign has tied modal codes, the smallest code wins. The campaign end year is the maximum observed year for that ID, and start year is the minimum. This is a proxy based on annual observations, not an official campaign end date.
 
-The notebook replaces -99 missing-value codes, groups campaigns by their last observed year to compare campaigns ending in 1994 or earlier with those ending later, and summarizes campaign-level fatality estimates by flank-response, violent-flank, and campaign-size categories. It runs a two-tailed Welch test for the period means, then reports all category-pair Welch comparisons with standard errors and within-factor Bonferroni adjustments. Every subgroup pair has its own violin image and its own confidence-interval image. No regression or ANOVA is run.
+The fatality estimate is annual, so averaging it across a campaign describes its average observed annual estimate; it does not estimate cumulative campaign fatalities. Category modes can hide changes in a campaign's response, violence, or size over time. Missing outcomes and missing category codes are excluded from the applicable analysis.
 
-## Data and assumptions
+## Campaign-size subgroup counts
 
-The workbook contains 2,717 campaign-year records across 384 campaign IDs. After cleaning, 907 campaign-year rows have missing fatalities_high values. Analysis excludes records missing the fields each analysis requires.
+Counts are campaign IDs, not campaign-year rows. Counts use each ID's modal valid `camp_size` code.
 
-For the year analysis, the campaign end year is the latest observed nonmissing year for that campaign. 1994 is included in the first group. The outcome is each campaign's mean observed fatalities_high across its campaign-year records; a campaign with no observed fatalities_high value is excluded. This yields 188 campaigns ending in 1994 or earlier and 161 ending after 1994.
+| Campaign-size category | Campaigns |
+|---|---:|
+| 1–999 | 27 |
+| 1,000–9,999 | 114 |
+| 10,000–99,999 | 130 |
+| 100,000–499,999 | 47 |
+| 500,000–1 million | 7 |
+| At least 1 million | 17 |
+| Missing size | 7 |
+| **Campaigns represented in the fatality analysis** | **349** |
 
-For group and pairwise comparisons, each campaign is assigned the modal valid category code; ties use the lowest code. Pairwise tests compare campaign-level average fatalities_high on the raw scale with two-sided Welch tests. Bonferroni adjustment is applied separately within each factor family. Plots use log1p(fatalities_high) for shape and display, while mean tables and hypothesis tests use the raw scale. Pairwise confidence-interval images plot a separate 95% t interval for each subgroup mean, not a confidence interval for the difference between the two means.
+The two requested binned categories are 141 campaigns below 10,000 and 201 campaigns at least 10,000 (342 with a usable modal size code). Codes 0 and 1 are treated as below 10,000; codes 2 through 5 are treated as 10,000 or greater.
 
-## Results by analysis
+## Analysis by campaign end year
 
-### Campaigns ending in 1994 or earlier versus after 1994
+There are 188 campaigns ending in 1994 or before and 161 ending after 1994. The mean campaign-average `fatalities_high` is 22,084.606 for the earlier group and 649.627 for the later group. The mean difference (earlier minus later) is 21,434.979.
 
-| Campaign end period | Campaign n | Mean campaign-average fatalities |
-|---|---:|---:|
-| 1994 or before | 188 | 22,084.606 |
-| After 1994 | 161 | 649.627 |
+A two-tailed Welch t-test gives t = 1.335, df = 187.03, p = 0.1835. At alpha = 0.05, we fail to reject the null hypothesis that the two population means are equal. This does not prove the means are the same; the observed estimates are noisy and highly skewed. A few large values affect raw means and Welch’s standard error. The test treats independent campaigns, rather than annual rows, as observations and permits unequal group variances.
 
-The observed mean difference (earlier minus later) is 21,434.979. The two-tailed Welch test of H0: mean(earlier) − mean(later) = 0 gives *t* = 1.3350, df = 187.03, and *p* = 0.183483. Since p > 0.05, fail to reject the null. The earlier group has a larger sample mean, but this test does not provide sufficient evidence at the 0.05 threshold to conclude that the population means differ. The period confidence-interval number line and violin plot show log-adjusted campaign averages; the test compares raw campaign averages.
+The period violin and mean/CI chart use `log1p` campaign means for visualization. The inferential test above uses raw campaign means, as specified. The plotted log-scale means therefore do not numerically match the raw means in the test.
 
-### Welch t-tests, explained for an introductory statistics course
+## Pairwise comparisons
 
-A two-sample t-test asks whether the population averages in two groups differ. The null hypothesis here says the average campaign fatality estimate is equal for campaigns ending by 1994 and campaigns ending later. The test compares the observed difference between sample means with its standard error. A difference that is large relative to expected sampling variation produces a t-statistic farther from zero and usually a smaller p-value.
+The table contains 25 two-sided Welch comparisons: 6 flank-response pairs, 3 violent-flank pairs, 15 pairs among the six original campaign-size categories, and 1 additional binned-size comparison. For each pair, the standard error is the square root of the sum of each group's sample variance divided by its sample size. Bonferroni-adjusted p-values are capped at 1 and adjusted within each factor family; the binned size contrast is its own one-test family.
 
-Welch's version estimates each group's variance separately, so it does not require the two groups to have equal variances. It also adjusts the degrees of freedom to reflect those separate variance estimates. A two-tailed p-value counts evidence in either direction. Here, p ≈ 0.183 means that, if the null and test assumptions were true, a t-statistic this far from zero or farther would occur about 18.3% of the time. It is not the probability the null is true. Because 0.183 is above 0.05, the analysis fails to reject the null; it does not prove the population means are exactly equal.
+Three unadjusted p-values are below 0.05: no violent flank vs violent flank (p = 0.0397), size 1–999 vs 10,000–99,999 (p = 0.0457), and size 10,000–99,999 vs at least 1 million (p = 0.0177). None remain below 0.05 after Bonferroni adjustment. The binned size comparison is not statistically significant (p = 0.2436). These results do not establish that categories cause fatality differences; category comparisons may reflect other campaign characteristics, and small subgroups—particularly the two smallest large-size bands—produce imprecise estimates.
 
-### Campaign-level group distributions and pairwise comparisons
+The separate pairwise CI charts plot a 95% t interval for each subgroup's mean; they are not confidence intervals for the mean difference. Overlapping or non-overlapping individual intervals are not a substitute for the pairwise Welch test. The pairwise violin plots show the campaign-level log1p distributions, quartiles, white mean points, and jittered campaigns.
 
-The analysis creates overall violin plots for flank response, violent-flank status, and campaign size. It then tests all 24 subgroup pairs: six flank-response pairs, three violent-flank pairs, and 15 campaign-size pairs. The table includes each pair, the first group's raw mean, the raw mean difference (first minus second), its standard error, a two-tailed Welch p-value, and a Bonferroni-adjusted p-value. The table is also saved as a PNG image.
+## Statistical interpretation and flags
 
-No pairwise comparison has a Bonferroni-adjusted p-value below 0.05. After accounting for the comparisons within each factor, these results do not provide sufficient evidence that any specific pair of category means differs. For code 1 (no violent flank) versus code 2 (violent flank), the unadjusted p-value is 0.0397 and the adjusted p-value is 0.1190, so it does not meet the 0.05 threshold after adjustment.
+Welch's t-test compares two group means while allowing each group to have a different variance. The p-value measures how unusual a difference at least this large would be if the null hypothesis of equal means were true, under the test's assumptions. It is not the probability that the null hypothesis is true.
 
-Each pair has a separate log-adjusted violin plot with quartile lines, a white-circle mean, and translucent jittered campaign points. Each pair also has a separate mean interval plot with exactly two y-axis entries, one for each subgroup. The horizontal dot and interval for each subgroup show its raw campaign-average mean and a 95% t confidence interval. The campaign-size interval x-axes use thousands of fatalities so their labels remain readable.
+The pairwise Welch tests use the same logic for each pair. Bonferroni adjustment multiplies each raw p-value by the number of comparisons in its factor family, limiting the chance of false positives across that family at the cost of lower power. Raw p-value italics and adjusted-significance bolding are descriptive formatting only; no pairwise comparison is bold at alpha 0.05.
 
-## Interpretation limits
-
-These are observational summaries and tests, not causal estimates. The campaign-end classification depends on the last year recorded in the workbook. Campaign fatality means can be strongly skewed and category counts differ. Welch's method accommodates unequal variances, but the confidence intervals rely on the stated campaign-level independence assumption. Bonferroni adjustment is conservative and may reduce power. Log adjustment is used only for plots; tests and table means use raw fatalities. No regression or ANOVA is performed.
+Key flags: campaign-year rows are not independent, so aggregation avoids treating repeated years within a campaign as separate independent campaigns; however, the campaign-level independence assumption may still be imperfect. Campaign average outcomes discard variation over a campaign's lifetime. The outcome is severely right-skewed, while the requested inference compares raw means. In addition, treating the maximum observed year as campaign end and the modal category as the campaign-level exposure are practical data rules rather than guaranteed substantive definitions.
