@@ -44,7 +44,7 @@ sns.set_theme(style="whitegrid", rc={
 })
 
 DATA_PATH = pathlib.Path("data/NAVCO2-1_ForPublication.xlsx")
-OUTPUT_DIR = pathlib.Path("output_c045d49")
+OUTPUT_DIR = pathlib.Path("output_c4dd839")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 try:
     from google.colab import files
@@ -262,7 +262,7 @@ for column, spec in category_specs.items():
 #
 # **Code explanation:** The script compares campaign-average raw fatality estimates using two-sided Welch tests. Bonferroni correction is applied within each factor family. It makes one violin plot for each pair on the log1p scale and one two-row confidence-interval plot showing each subgroup mean and its 95% t interval on the raw scale. It saves and displays the full table and all 20 pairwise plots. Campaign-size pairwise inference uses only the requested binned groups (<10,000 vs. >=10,000); the descriptive graph retains the six original size categories.
 #
-# **Assumptions:** Each campaign is represented by its mean of available annual `fatalities_high` values and its modal valid category code; ties select the lowest code. Campaign-size bins map codes 0–1 to <10,000 and codes 2–5 to >=10,000. Missing values are excluded pair by pair. Welch tests assume independent campaigns within groups and allow unequal variances. Bonferroni adjustment is applied separately within flank response (m=6), violent-flank status (m=3), and binned campaign size (m=1); alpha is 0.05. The adjusted-p header states these family sizes explicitly. The confidence-interval images show separate group-mean intervals, not an interval for the difference. Italic and bold formatting marks p-value thresholds only; it does not imply causation or practical importance.
+# **Assumptions:** Each campaign is represented by its mean of available annual `fatalities_high` values and its modal valid category code; ties select the lowest code. Campaign-size bins map codes 0–1 to <10,000 and codes 2–5 to >=10,000. Missing values are excluded pair by pair. Welch tests assume independent campaigns within groups and allow unequal variances. Bonferroni adjustment is applied separately within flank response (m=6), violent-flank status (m=3), and binned campaign size (m=1); alpha is 0.05. A single family-wide correction across all 10 comparisons is also reasonable and simpler to explain: it would use m=10 for every test (raw-p cutoff 0.005), making the violent-flank and binned-size corrections more conservative. We retain factor-specific families because each set addresses a distinct grouping question; m is stated here rather than in the column header. The confidence-interval images show separate group-mean intervals, not an interval for the difference. Italic and bold formatting marks p-value thresholds only; it does not imply causation or practical importance.
 #
 # **Flags:** Campaigns can span multiple years and may change category over time. Modal-category aggregation hides that variation. `fatalities_high` is an annual estimate, so the campaign outcome is its average across observed years, not a campaign total. Campaign end year is the latest year recorded for that ID, used as a proxy for an end date because the source provides annual observations rather than exact start/end dates. Campaigns with missing group codes or estimates are omitted from the corresponding comparison. The highly skewed raw outcome and small size-category groups can make means and t-based intervals sensitive to a few campaigns.
 #
@@ -308,7 +308,7 @@ for column, spec in pairwise_specs.items():
         pairwise_rows.append(row)
 
 pairwise_table = pd.DataFrame(pairwise_rows)
-adjusted_p_header = "Bonferroni p (α/m; m=6/3/1)"
+adjusted_p_header = "Bonferroni-adjusted p-value (α/m)"
 pairwise_display = pairwise_table.drop(columns=["Factor", "Code first", "Code second"]).rename(
     columns={"Bonferroni-adjusted p-value": adjusted_p_header}
 )
@@ -353,7 +353,7 @@ fig, ax = plt.subplots(figsize=(18, max(5.8, len(table_rows) * 0.48)))
 ax.axis("off")
 fig.suptitle("Pairwise comparisons of campaign fatality estimates", x=0.035, y=0.99,
              ha="left", fontsize=17, fontweight="bold")
-fig.text(0.035, 0.92, "Two-sided Welch tests; adjusted p = min(p×m, 1). m=6 flank response, 3 violent-flank status, 1 binned size. Italics: raw p < .05; bold: adjusted p < .05",
+fig.text(0.035, 0.92, "Two-sided Welch tests; adjusted p = min(p×m, 1). Italics: raw p < .05; bold: adjusted p < .05",
          ha="left", color=MUTED, fontsize=9)
 table = ax.table(cellText=table_rows,
                  colLabels=["Comparison", "First-group mean", "Second-group mean", "Mean difference",
