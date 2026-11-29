@@ -44,7 +44,7 @@ sns.set_theme(style="whitegrid", rc={
 })
 
 DATA_PATH = pathlib.Path("data/NAVCO2-1_ForPublication.xlsx")
-OUTPUT_DIR = pathlib.Path("output_1c34ea8")
+OUTPUT_DIR = pathlib.Path("output_113acfc")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 try:
     from google.colab import files
@@ -86,16 +86,19 @@ display(df[["id", "year", "fatalities_high", "success", "flank_response", "viole
 # %% [markdown]
 # ## 3. Descriptive graphs
 #
-# **Requested prompt:** Compare 1994 or before with after 1994 and show a mean confidence-interval chart and violin plot; show group violins for flank response, violent-flank status, and campaign size.
+# **Requested prompt:** Group campaigns by whether they ended in 1994 or before versus after 1994, compare their average fatalities_high, run a two-tailed t-test at alpha = 0.05, and produce a log-adjusted confidence-interval number line and violin plot. Also show group violins by flank response, violent-flank status, and campaign size.
 #
-# **Code explanation:** The year comparison calculates raw mean fatalities and a two-sided Welch t-test, then plots log1p means and their 95% t confidence intervals by period and a log-adjusted violin plot. Group violins use one campaign-level mean fatality value per ID and quartile, mean, and jittered individual marks.
+# **Code explanation:** The year analysis first averages available annual fatality estimates within campaign ID, then assigns each campaign to a period based on its last observed year. It compares period means with a two-sided Welch t-test and plots log1p campaign means with 95% t confidence intervals and a violin plot. Group violins use one average per campaign and show quartiles, a white-circle mean, and translucent jittered points.
 #
-# **Assumptions:** 1994 belongs to the first period; after-1994 begins in 1995. The Welch test uses campaign-year rows as independent observations, even though campaigns may repeat across years. Campaign-level outcomes average available yearly estimates within ID. Group codes are assigned by the modal valid campaign-year value; ties go to the lowest code. Numerical category codes use the labels below. Log adjustment is log(1+x), which retains zeros.
+# **Assumptions:** Campaign end year means the latest observed nonmissing year for that campaign. 1994 belongs to the first period and post-1994 starts in 1995. The fatality outcome is each campaign's mean of observed campaign-year fatalities_high values; campaigns with no observed fatality estimate are excluded. Welch tests treat campaigns as independent and allow unequal variances. Group codes are assigned by the modal valid campaign-year value; ties go to the lowest code. Numerical codes use the descriptive labels below. Log adjustment is log(1+x), which retains zeros.
 #
 # %%
-# Compare campaign-year raw means and test the difference with a two-sided Welch t-test.
-year_data = df.dropna(subset=["year", "fatalities_high"]).copy()
-year_data["Period"] = np.where(year_data["year"] <= 1994, "1994 or before", "After 1994")
+# Average observed fatalities within each campaign and classify each campaign by its last observed year.
+campaign_end_year = df.dropna(subset=["id", "year"]).groupby("id")["year"].max().rename("campaign_end_year")
+campaign_mean_fatalities = (df.dropna(subset=["id", "fatalities_high"])
+                              .groupby("id")["fatalities_high"].mean().rename("fatalities_high"))
+year_data = pd.concat([campaign_mean_fatalities, campaign_end_year], axis=1).dropna().reset_index()
+year_data["Period"] = np.where(year_data["campaign_end_year"] <= 1994, "1994 or before", "After 1994")
 period_order = ["1994 or before", "After 1994"]
 values_before = year_data.loc[year_data["Period"] == period_order[0], "fatalities_high"]
 values_after = year_data.loc[year_data["Period"] == period_order[1], "fatalities_high"]
@@ -127,7 +130,7 @@ for period in period_order:
                            "Lower": mean_value - critical_value * standard_error,
                            "Upper": mean_value + critical_value * standard_error})
 period_ci = pd.DataFrame(period_ci_rows)
-fig, ax = plt.subplots(figsize=(8.0, 5.3))
+fig, ax = plt.subplots(figsize=(8.0, 3.8))
 for index, row in period_ci.iterrows():
     color = BLUE if row["Period"] == period_order[0] else RUST
     ax.errorbar(row["Mean"], index, xerr=[[row["Mean"] - row["Lower"]], [row["Upper"] - row["Mean"]]],
@@ -137,14 +140,15 @@ ax.set_yticklabels(period_ci["Period"])
 ax.set_xlabel("Mean log(1 + Peak Fatality Estimate), with 95% t confidence interval")
 ax.set_ylabel("")
 fig.suptitle("Average fatalities by period", x=0.09, y=0.99, ha="left", fontsize=17, fontweight="bold")
-fig.text(0.09, 0.90, "Horizontal intervals summarize campaign-year means; test compares raw fatality means",
+fig.text(0.09, 0.90, "Horizontal intervals summarize campaign means; groups are based on campaign end year",
          ha="left", color=MUTED, fontsize=9)
 ax.grid(axis="y", visible=False)
 fig.subplots_adjust(left=0.25, right=0.95, bottom=0.14, top=0.82)
 fig.savefig(OUTPUT_DIR / "01_year_mean_ci.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
 plt.show()
+plt.close(fig)
 
-fig, ax = plt.subplots(figsize=(8.0, 5.3))
+fig, ax = plt.subplots(figsize=(8.0, 4.2))
 period_palette = {period_order[0]: BLUE, period_order[1]: RUST}
 sns.violinplot(data=year_data, x="Period", y="log_adjusted_fatalities", order=period_order,
                hue="Period", hue_order=period_order, palette=period_palette,
@@ -171,6 +175,7 @@ ax.grid(axis="x", visible=False)
 fig.subplots_adjust(left=0.12, right=0.75, bottom=0.14, top=0.82)
 fig.savefig(OUTPUT_DIR / "02_year_violin.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
 plt.show()
+plt.close(fig)
 
 # Build one campaign-level mean fatality outcome and modal valid category per ID.
 campaign_data = df.dropna(subset=["id", "fatalities_high"]).groupby("id", as_index=False).agg(
@@ -235,15 +240,16 @@ for column, spec in category_specs.items():
     fig.subplots_adjust(left=0.10, right=0.71, bottom=0.20, top=0.82)
     fig.savefig(OUTPUT_DIR / f"03_{column}_violin.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
     plt.show()
+    plt.close(fig)
 
 # %% [markdown]
 # ## 4. Pairwise comparisons
 #
-# **Requested prompt:** Compare every pair of subgroups within flank response, violent-flank status, and campaign size. Provide the first group mean, mean difference, two-tailed p-value under H0: mean(first) - mean(second) = 0, Bonferroni-adjusted p-value, a violin plot for each pair, and confidence-interval number lines with pair labels on the y-axis.
+# **Requested prompt:** Group by campaign ID and compare every pair of flank-response, violent-flank, and campaign-size subgroups. Provide the first-group mean, difference in means, standard error of the difference, two-tailed p-value, and Bonferroni-adjusted p-value. Save the table as an image. Create one paired violin image and one confidence-interval image per subgroup pair.
 #
-# **Code explanation:** Two-sided Welch tests compare the raw campaign-level mean fatality estimates for each pair. Bonferroni adjustment is applied within each factor family. Each factor gets one multi-panel figure with one violin comparison per pair, and one forest-style number line chart with a horizontal 95% Welch confidence interval for each mean difference. A table and a PNG image of the table are also displayed.
+# **Code explanation:** Two-sided Welch tests compare raw campaign-average fatalities. Bonferroni adjustment is applied within each factor family. Each pair gets an individual violin figure on the log-adjusted scale, with quartiles, a white-circle mean, and translucent jittered campaign points. Each confidence-interval figure contains exactly two rows, one for each subgroup, with the raw campaign-average mean and a 95% t interval. The table and all figures are displayed and saved to the versioned output folder.
 #
-# **Assumptions:** Each campaign ID contributes one mean outcome and one modal category. Pair groups are treated as independent; Welch procedures allow unequal variances. Pairwise means, differences, tests, and confidence intervals are on the raw fatalities scale; violin plots use log1p values only for display. Confidence intervals use the Welch-Satterthwaite degrees of freedom. Bonferroni correction is family-wise within flank response, violent-flank status, and campaign-size comparisons.
+# **Assumptions:** One campaign ID contributes its average observed fatalities_high and modal valid group code; ties in modal codes use the lowest code. Welch tests treat campaign-level observations as independent and allow unequal variances. Pairwise comparisons are two-sided; Bonferroni correction is within each factor family. The CI images show separate t-based confidence intervals for the two subgroup means, not a confidence interval for their difference. The x-axis uses thousands of fatalities to keep estimates legible.
 #
 # %%
 pairwise_rows = []
@@ -262,10 +268,6 @@ for column, spec in category_specs.items():
             variance_term_a = values_a.var(ddof=1) / len(values_a)
             variance_term_b = values_b.var(ddof=1) / len(values_b)
             standard_error_difference = np.sqrt(variance_term_a + variance_term_b)
-            welch_df = ((variance_term_a + variance_term_b) ** 2 /
-                        (variance_term_a ** 2 / (len(values_a) - 1) +
-                         variance_term_b ** 2 / (len(values_b) - 1)))
-            critical_t = stats.t.ppf(0.975, welch_df)
             label_a = spec["labels"].get(code_a, str(code_a))
             label_b = spec["labels"].get(code_b, str(code_b))
             family_rows.append({
@@ -275,8 +277,7 @@ for column, spec in category_specs.items():
                 "Comparison": f"{spec['short_title']}: {label_a} vs {label_b}",
                 "Mean fatalities (first group)": values_a.mean(),
                 "Difference in means (first − second)": mean_difference,
-                "95% CI lower": mean_difference - critical_t * standard_error_difference,
-                "95% CI upper": mean_difference + critical_t * standard_error_difference,
+                "Standard error of difference": standard_error_difference,
                 "Two-tailed p-value": pair_test.pvalue
             })
     number_of_family_tests = len(family_rows)
@@ -295,25 +296,24 @@ for _, row in pairwise_display.iterrows():
         row["Comparison"],
         f"{row['Mean fatalities (first group)']:,.1f}",
         f"{row['Difference in means (first − second)']:,.1f}",
-        f"{row['95% CI lower']:,.1f}",
-        f"{row['95% CI upper']:,.1f}",
+        f"{row['Standard error of difference']:,.1f}",
         f"{row['Two-tailed p-value']:.4g}",
         f"{row['Bonferroni-adjusted p-value']:.4g}"
     ])
-fig, ax = plt.subplots(figsize=(19, 10.5))
+fig, ax = plt.subplots(figsize=(18, 9.5))
 ax.axis("off")
 fig.suptitle("Pairwise comparisons of campaign fatality estimates", x=0.04, y=0.985,
              ha="left", fontsize=17, fontweight="bold")
-fig.text(0.04, 0.92, "Two-sided Welch tests; Bonferroni adjusted within factor; intervals are 95% CIs for mean differences",
+fig.text(0.04, 0.92, "Two-sided Welch tests; Bonferroni adjusted within factor; outcome is campaign-average fatalities_high",
          ha="left", color=MUTED, fontsize=9)
 table = ax.table(cellText=table_rows,
-                 colLabels=["Comparison", "First-group mean", "Mean difference", "95% CI lower",
-                            "95% CI upper", "Two-tailed p", "Bonferroni p"],
-                 colWidths=[0.31, 0.12, 0.12, 0.11, 0.11, 0.10, 0.13],
+                 colLabels=["Comparison", "First-group mean", "Mean difference", "SE of difference",
+                            "Two-tailed p", "Bonferroni-adjusted p"],
+                 colWidths=[0.31, 0.14, 0.14, 0.14, 0.12, 0.15],
                  cellLoc="left", loc="center")
 table.auto_set_font_size(False)
-table.set_fontsize(7.5)
-table.scale(1, 1.32)
+table.set_fontsize(8)
+table.scale(1, 1.28)
 for (row_index, column_index), cell in table.get_celld().items():
     cell.set_edgecolor(GRID)
     if row_index == 0:
@@ -328,22 +328,15 @@ for (row_index, column_index), cell in table.get_celld().items():
 fig.subplots_adjust(left=0.03, right=0.98, top=0.87, bottom=0.04)
 fig.savefig(OUTPUT_DIR / "04_pairwise_comparisons.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
 plt.show()
+plt.close(fig)
 
-# Pairwise violin comparisons: each pair is its own small panel, organized by factor.
+# One violin plot image for every subgroup pair.
 for column, spec in category_specs.items():
     family_plot = pairwise_table.loc[pairwise_table["Factor"] == column].copy()
-    number_of_pairs = len(family_plot)
-    number_of_columns = min(4, number_of_pairs)
-    number_of_rows = math.ceil(number_of_pairs / number_of_columns)
     group_codes = sorted(campaign_data[column].dropna().astype(int).unique())
     factor_palette = {spec["labels"].get(code, str(code)): PALETTE[index % len(PALETTE)]
                       for index, code in enumerate(group_codes)}
-    fig, pair_axes = plt.subplots(number_of_rows, number_of_columns,
-                                  figsize=(number_of_columns * 4.0, number_of_rows * 3.4),
-                                  squeeze=False)
-    flat_axes = pair_axes.ravel()
-    for panel_index, (_, row) in enumerate(family_plot.iterrows()):
-        ax = flat_axes[panel_index]
+    for _, row in family_plot.iterrows():
         code_a = int(row["Code first"])
         code_b = int(row["Code second"])
         label_a = spec["labels"].get(code_a, str(code_a))
@@ -353,72 +346,84 @@ for column, spec in category_specs.items():
         pair_data = campaign_data.loc[campaign_data[column].isin([code_a, code_b])].copy()
         pair_data["Category"] = pair_data[column].map(spec["labels"])
         pair_data["log_adjusted_fatalities"] = np.log1p(pair_data["fatalities_high"])
+        fig, ax = plt.subplots(figsize=(7.5, 5.0))
         sns.violinplot(data=pair_data, x="Category", y="log_adjusted_fatalities", order=pair_order,
                        hue="Category", hue_order=pair_order, palette=pair_palette,
                        dodge=False, legend=False, inner="quartile", cut=0, linewidth=0.9, ax=ax)
         for violin_body in ax.collections:
             if isinstance(violin_body, PolyCollection):
-                violin_body.set_alpha(0.32)
+                violin_body.set_alpha(0.34)
         sns.stripplot(data=pair_data, x="Category", y="log_adjusted_fatalities", order=pair_order,
                       hue="Category", hue_order=pair_order, palette=pair_palette, dodge=False,
-                      alpha=0.45, size=2.0, jitter=0.13, legend=False, ax=ax)
+                      alpha=0.48, size=2.7, jitter=0.13, legend=False, ax=ax)
         means = pair_data.groupby("Category")["log_adjusted_fatalities"].mean().reindex(pair_order)
-        ax.scatter([0, 1], means.values, marker="o", s=42, facecolor="white",
-                   edgecolor=INK, linewidth=0.8, zorder=5)
-        ax.set_title(f"{label_a} vs {label_b}", fontsize=9, pad=7)
+        ax.scatter([0, 1], means.values, marker="o", s=58, facecolor="white",
+                   edgecolor=INK, linewidth=0.9, zorder=5)
+        violin_legend = [Patch(facecolor=pair_palette[label], label=label) for label in pair_order]
+        violin_legend.append(Line2D([0], [0], marker="o", linestyle="", markerfacecolor="white",
+                                    markeredgecolor=INK, label="Mean"))
+        ax.legend(handles=violin_legend, frameon=False, loc="center left",
+                  bbox_to_anchor=(1.02, 0.5), fontsize=8)
+        fig.suptitle(f"{label_a} vs {label_b}", x=0.09, y=0.99, ha="left", fontsize=16, fontweight="bold")
+        fig.text(0.09, 0.90, f"{spec['short_title']}; log-adjusted campaign means; quartiles, mean, and individual campaigns",
+                 ha="left", color=MUTED, fontsize=8.5)
         ax.set_xlabel("")
-        ax.set_ylabel("log(1 + fatalities)", fontsize=8)
-        ax.tick_params(axis="x", labelrotation=15, labelsize=7)
-        ax.tick_params(axis="y", labelsize=7)
+        ax.set_ylabel("log(1 + campaign-average fatalities_high)")
+        ax.tick_params(axis="x", labelrotation=12, labelsize=8)
         ax.grid(axis="x", visible=False)
-    for panel_index in range(number_of_pairs, len(flat_axes)):
-        flat_axes[panel_index].set_visible(False)
-    pair_legend = [Patch(facecolor=factor_palette[spec["labels"].get(code, str(code))],
-                         label=spec["labels"].get(code, str(code))) for code in group_codes]
-    pair_legend.append(Line2D([0], [0], marker="o", linestyle="", markerfacecolor="white",
-                              markeredgecolor=INK, label="Mean"))
-    fig.suptitle(f"Pairwise fatality distributions: {spec['short_title']}", x=0.06, y=0.995,
-                 ha="left", fontsize=17, fontweight="bold")
-    fig.text(0.06, 0.965, "Each panel compares one pair; log-adjusted campaign means, quartiles, white mean marks, and jittered points",
-             ha="left", color=MUTED, fontsize=9)
-    fig.legend(handles=pair_legend, frameon=False, loc="center left", bbox_to_anchor=(0.985, 0.5), fontsize=8)
-    fig.subplots_adjust(left=0.06, right=0.86, bottom=0.06, top=0.92, hspace=0.52, wspace=0.35)
-    fig.savefig(OUTPUT_DIR / f"05_pairwise_violins_{column}.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
-    plt.show()
+        fig.subplots_adjust(left=0.13, right=0.72, bottom=0.16, top=0.82)
+        fig.savefig(OUTPUT_DIR / f"05_pairwise_violin_{column}_{code_a}_vs_{code_b}.png",
+                    dpi=180, bbox_inches="tight", facecolor=PAPER)
+        plt.show()
+        plt.close(fig)
 
-# Number-line confidence intervals: x is the raw mean difference, y is the named pair.
+# One confidence-interval number line image for every subgroup pair; only the two compared groups appear.
 for column, spec in category_specs.items():
-    family_plot = pairwise_table.loc[pairwise_table["Factor"] == column].copy().reset_index(drop=True)
-    y_positions = np.arange(len(family_plot))
-    fig, ax = plt.subplots(figsize=(10.5, max(4.8, len(family_plot) * 0.46)))
-    for plot_index, row in family_plot.iterrows():
-        code_a = int(row["Code first"])
-        color_index = sorted(campaign_data[column].dropna().astype(int).unique()).index(code_a)
-        color = PALETTE[color_index % len(PALETTE)]
-        estimate = row["Difference in means (first − second)"] / 1000
-        lower = row["95% CI lower"] / 1000
-        upper = row["95% CI upper"] / 1000
-        ax.errorbar(estimate, y_positions[plot_index],
-                    xerr=[[estimate - lower], [upper - estimate]],
-                    fmt="o", color=color, ecolor=color, capsize=3, markersize=5, linewidth=1.2)
-    ax.axvline(0, color=INK, linewidth=1.0, linestyle="--", label="No mean difference")
-    comparison_labels = [label.replace(f"{spec['short_title']}: ", "") for label in family_plot["Comparison"]]
-    ax.set_yticks(y_positions)
-    ax.set_yticklabels(comparison_labels, fontsize=8)
-    ax.invert_yaxis()
-    ax.set_xlabel("Estimated mean fatality difference (first − second), thousands")
-    ax.set_ylabel("")
-    ax.grid(axis="y", visible=False)
+    family_plot = pairwise_table.loc[pairwise_table["Factor"] == column].copy()
     group_codes = sorted(campaign_data[column].dropna().astype(int).unique())
-    forest_legend = [Line2D([0], [0], marker="o", color=PALETTE[index % len(PALETTE)],
-                            linestyle="", label=spec["labels"].get(code, str(code)))
-                     for index, code in enumerate(group_codes)]
-    forest_legend.append(Line2D([0], [0], color=INK, linestyle="--", label="No mean difference"))
-    ax.legend(handles=forest_legend, frameon=False, loc="center left", bbox_to_anchor=(1.02, 0.5), fontsize=8)
-    fig.suptitle(f"Pairwise mean estimates: {spec['short_title']}", x=0.08, y=0.99,
-                 ha="left", fontsize=17, fontweight="bold")
-    fig.text(0.08, 0.94, "Dots are first-minus-second mean differences; horizontal bars are 95% Welch confidence intervals",
-             ha="left", color=MUTED, fontsize=9)
-    fig.subplots_adjust(left=0.33, right=0.76, bottom=0.10, top=0.90)
-    fig.savefig(OUTPUT_DIR / f"06_pairwise_ci_{column}.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
-    plt.show()
+    factor_palette = {spec["labels"].get(code, str(code)): PALETTE[index % len(PALETTE)]
+                      for index, code in enumerate(group_codes)}
+    for _, row in family_plot.iterrows():
+        codes = [int(row["Code first"]), int(row["Code second"])]
+        labels = [spec["labels"].get(code, str(code)) for code in codes]
+        values_by_code = [campaign_data.loc[campaign_data[column] == code, "fatalities_high"] for code in codes]
+        means = [values.mean() for values in values_by_code]
+        lowers = []
+        uppers = []
+        for values, mean_value in zip(values_by_code, means):
+            if len(values) > 1:
+                ci_se = stats.sem(values)
+                ci_critical = stats.t.ppf(0.975, len(values) - 1)
+                lowers.append(mean_value - ci_critical * ci_se)
+                uppers.append(mean_value + ci_critical * ci_se)
+            else:
+                lowers.append(mean_value)
+                uppers.append(mean_value)
+        fig, ax = plt.subplots(figsize=(8.0, 2.8))
+        y_positions = [0.25, 0.75]
+        for index, label in enumerate(labels):
+            mean_thousands = means[index] / 1000
+            lower_thousands = lowers[index] / 1000
+            upper_thousands = uppers[index] / 1000
+            ax.errorbar(mean_thousands, y_positions[index],
+                        xerr=[[mean_thousands - lower_thousands], [upper_thousands - mean_thousands]],
+                        fmt="o", color=factor_palette[label], ecolor=factor_palette[label],
+                        capsize=4, markersize=6, linewidth=1.5)
+        ax.set_yticks(y_positions)
+        ax.set_yticklabels(labels, fontsize=8)
+        ax.set_ylim(0.05, 0.95)
+        ax.set_xlabel("Mean campaign fatalities_high (thousands), with 95% t confidence interval")
+        ax.set_ylabel("")
+        ci_legend = [Line2D([0], [0], marker="o", color=factor_palette[label], linestyle="", label=label)
+                     for label in labels]
+        ax.legend(handles=ci_legend, frameon=False, loc="center left", bbox_to_anchor=(1.02, 0.5), fontsize=8)
+        ax.grid(axis="y", visible=False)
+        fig.suptitle(f"Mean fatalities: {labels[0]} vs {labels[1]}", x=0.09, y=0.99,
+                     ha="left", fontsize=14, fontweight="bold")
+        fig.text(0.09, 0.86, f"{spec['short_title']}; each row is one subgroup mean and its CI",
+                 ha="left", color=MUTED, fontsize=8)
+        fig.subplots_adjust(left=0.25, right=0.72, bottom=0.22, top=0.76)
+        fig.savefig(OUTPUT_DIR / f"06_pairwise_ci_{column}_{codes[0]}_vs_{codes[1]}.png",
+                    dpi=180, bbox_inches="tight", facecolor=PAPER)
+        plt.show()
+        plt.close(fig)
