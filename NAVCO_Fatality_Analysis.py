@@ -44,7 +44,7 @@ sns.set_theme(style="whitegrid", rc={
 })
 
 DATA_PATH = pathlib.Path("data/NAVCO2-1_ForPublication.xlsx")
-OUTPUT_DIR = pathlib.Path("output_8b2ff07")
+OUTPUT_DIR = pathlib.Path("output_1a72e57")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 try:
     from google.colab import files
@@ -86,34 +86,32 @@ display(df[["id", "year", "fatalities_high", "success", "flank_response", "viole
 # %% [markdown]
 # ## 3. Descriptive graphs
 #
-# **Requested prompt:** Plot log-adjusted Peak Fatality Estimate by year and success, with separate regressions and confidence intervals; compare 1994 or before with after 1994 and show a mean confidence-interval chart and violin plot; show group violins for flank response, violent-flank status, and campaign size.
+# **Requested prompt:** Plot log-adjusted Peak Fatality Estimate by year and success with confidence intervals; compare 1994 or before with after 1994 and show a mean confidence-interval chart and violin plot; show group violins for flank response, violent-flank status, and campaign size.
 #
-# **Code explanation:** The over-time chart fits separate linear regressions to log1p fatalities for successful and not-successful observations, with 95% confidence bands. The year comparison calculates raw mean fatalities and a two-sided Welch t-test, then plots log1p means and their 95% t confidence intervals by period and a log-adjusted violin plot. Group violins use one campaign-level mean fatality value per ID and quartile, mean, and jittered individual marks.
+# **Code explanation:** The over-time chart shows annual mean log1p fatalities for successful and not-successful observations, with 95% bootstrap confidence intervals. The year comparison calculates raw mean fatalities and a two-sided Welch t-test, then plots log1p means and their 95% t confidence intervals by period and a log-adjusted violin plot. Group violins use one campaign-level mean fatality value per ID and quartile, mean, and jittered individual marks.
 #
-# **Assumptions:** 1994 belongs to the first period; after-1994 begins in 1995. Success coding is 0 = not successful and 1 = successful. The Welch test uses campaign-year rows as independent observations, even though campaigns may repeat across years. Campaign-level outcomes average available yearly estimates within ID. Group codes are assigned by the modal valid campaign-year value; ties go to the lowest code. Numerical category codes use the labels below. Log adjustment is log(1+x), which retains zeros. Regression bands are 95% seaborn confidence intervals around fitted linear means; these describe association, not causation.
+# **Assumptions:** 1994 belongs to the first period; after-1994 begins in 1995. Success coding is 0 = not successful and 1 = successful. Annual confidence intervals use bootstrap resampling within each year and success category. The Welch test uses campaign-year rows as independent observations, even though campaigns may repeat across years. Campaign-level outcomes average available yearly estimates within ID. Group codes are assigned by the modal valid campaign-year value; ties go to the lowest code. Numerical category codes use the labels below. Log adjustment is log(1+x), which retains zeros.
 #
 # %%
-# Separate linear regressions over time by final success, on log(1 + fatalities_high).
+# Annual estimates by final success, on log(1 + fatalities_high), with bootstrap confidence intervals.
 time_data = df.dropna(subset=["year", "fatalities_high", "success"]).copy()
 time_data["log_adjusted_fatalities"] = np.log1p(time_data["fatalities_high"])
 time_data["Outcome"] = time_data["success"].map({0: "Not successful", 1: "Successful"})
 
 fig, ax = plt.subplots(figsize=(10.5, 6.2))
-for outcome, color in [("Not successful", BLUE), ("Successful", RUST)]:
-    subset = time_data.loc[time_data["Outcome"] == outcome]
-    sns.regplot(data=subset, x="year", y="log_adjusted_fatalities", ci=95, n_boot=1000,
-                seed=42, color=color,
-                scatter_kws={"alpha": 0.38, "s": 24, "edgecolor": "white", "linewidths": 0.3},
-                line_kws={"linewidth": 2.2}, ax=ax, label=outcome)
-fig.suptitle("Peak fatality estimates over time", x=0.08, y=0.99, ha="left", fontsize=18, fontweight="bold")
-fig.text(0.08, 0.91, "Log-adjusted fatalities by final success; lines are separate linear fits with 95% confidence bands",
+sns.lineplot(data=time_data, x="year", y="log_adjusted_fatalities", hue="Outcome",
+             hue_order=["Not successful", "Successful"], palette={"Not successful": BLUE, "Successful": RUST},
+             estimator="mean", errorbar=("ci", 95), n_boot=1000, seed=42,
+             marker="o", linewidth=2, ax=ax)
+fig.suptitle("Annual fatality estimates", x=0.08, y=0.99, ha="left", fontsize=18, fontweight="bold")
+fig.text(0.08, 0.91, "Mean log-adjusted peak fatality estimate by year and final success; shaded bands show 95% CIs",
          ha="left", color=MUTED, fontsize=9)
 ax.set_xlabel("Campaign year")
 ax.set_ylabel("log(1 + Peak Fatality Estimate)")
 ax.legend(frameon=False, loc="center left", bbox_to_anchor=(1.02, 0.5), fontsize=8)
 ax.grid(axis="x", visible=False)
 fig.subplots_adjust(left=0.10, right=0.76, bottom=0.12, top=0.82)
-fig.savefig(OUTPUT_DIR / "01_over_time_regression.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
+fig.savefig(OUTPUT_DIR / "01_annual_estimates_ci.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
 plt.show()
 
 # Compare campaign-year raw means and test the difference with a two-sided Welch t-test.
