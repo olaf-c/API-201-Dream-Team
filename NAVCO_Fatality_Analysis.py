@@ -44,7 +44,7 @@ sns.set_theme(style="whitegrid", rc={
 })
 
 DATA_PATH = pathlib.Path("data/NAVCO2-1_ForPublication.xlsx")
-OUTPUT_DIR = pathlib.Path("output_c4dd839")
+OUTPUT_DIR = pathlib.Path("output_257994b")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 try:
     from google.colab import files
@@ -86,7 +86,7 @@ display(df[["id", "year", "fatalities_high", "success", "flank_response", "viole
 # %% [markdown]
 # ## 3. Descriptive graphs
 #
-# **Requested prompt:** Group campaigns by whether they ended in 1994 or before versus after 1994, compare their average fatalities_high, run a two-tailed t-test at alpha = 0.05, and produce a log-adjusted confidence-interval number line and violin plot. Also show group violins by flank response, violent-flank status, and campaign size.
+# **Requested prompt:** Group campaigns by whether they ended in 1994 or before versus after 1994, compare their average fatalities_high, run a two-tailed t-test at alpha = 0.05, print the result, and include it in the subheaders of both the log-adjusted confidence-interval number line and violin plot. Also show group violins by flank response, violent-flank status, and campaign size.
 #
 # **Code explanation:** The year analysis first averages available annual fatality estimates within campaign ID, then assigns each campaign to a period based on its last observed year. It compares period means with a two-sided Welch t-test and plots log1p campaign means with 95% t confidence intervals and a violin plot. Group violins use one average per campaign and show quartiles, a white-circle mean, and translucent jittered points.
 #
@@ -116,6 +116,8 @@ welch_result = stats.ttest_ind(values_before, values_after, equal_var=False,
                                alternative="two-sided", nan_policy="omit")
 print(f"Welch two-tailed test, H0: avFatal_1994_and_before − avFatal_post_1994 = 0; "
       f"t={welch_result.statistic:.4f}, df={welch_result.df:.2f}, p={welch_result.pvalue:.6g}, alpha={alpha}")
+welch_subtitle = (f"Welch t={welch_result.statistic:.2f}, df={welch_result.df:.1f}, "
+                   f"p={welch_result.pvalue:.4f} (α={alpha:.2f})")
 if welch_result.pvalue < alpha:
     print("Decision: reject H0 at alpha = 0.05.")
 else:
@@ -142,8 +144,8 @@ ax.set_yticklabels(period_ci["Period"])
 ax.set_xlabel("Mean log(1 + Peak Fatality Estimate), with 95% t confidence interval")
 ax.set_ylabel("")
 fig.suptitle("Average fatalities by period", x=0.09, y=0.99, ha="left", fontsize=17, fontweight="bold")
-fig.text(0.09, 0.90, "Horizontal intervals summarize campaign means; groups are based on campaign end year",
-         ha="left", color=MUTED, fontsize=9)
+fig.text(0.09, 0.90, welch_subtitle,
+         ha="left", color=MUTED, fontsize=8.5)
 ax.grid(axis="y", visible=False)
 fig.subplots_adjust(left=0.25, right=0.95, bottom=0.14, top=0.82)
 fig.savefig(OUTPUT_DIR / "01_year_mean_ci.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
@@ -169,8 +171,8 @@ legend_handles.append(Line2D([0], [0], marker="o", linestyle="", markerfacecolor
                              markeredgecolor=INK, label="Mean"))
 ax.legend(handles=legend_handles, frameon=False, loc="center left", bbox_to_anchor=(1.02, 0.5), fontsize=8)
 fig.suptitle("Fatality estimates by period", x=0.09, y=0.99, ha="left", fontsize=17, fontweight="bold")
-fig.text(0.09, 0.90, "Each dot is one campaign average; quartiles are shown and white circles mark log-scale means",
-         ha="left", color=MUTED, fontsize=9)
+fig.text(0.09, 0.90, f"{welch_subtitle}; each dot is one campaign mean",
+         ha="left", color=MUTED, fontsize=8.5)
 ax.set_xlabel("")
 ax.set_ylabel("log(1 + Peak Fatality Estimate)")
 ax.grid(axis="x", visible=False)
@@ -258,11 +260,11 @@ for column, spec in category_specs.items():
 # %% [markdown]
 # ## 4. Pairwise comparisons
 #
-# **Requested prompt:** “Group by campaign ID”; create a table comparing every pair of flank-response and violent-flank subgroups, plus the two binned campaign-size groups, with both group means, their difference, standard error, two-tailed p-value, and Bonferroni-adjusted p-value. Italicize rows with raw p < .05 and bold rows with adjusted p < .05. Save the table as an image and Excel file. Create a separate violin plot and a separate confidence-interval plot for each pair.
+# **Requested prompt:** “Group by campaign ID”; create a table comparing every pair of flank-response and violent-flank subgroups, plus the two binned campaign-size groups, with both group means, their difference, standard error, two-tailed p-value, and Bonferroni-adjusted p-value with α/m in the column header; print each family m separately. Italicize rows with raw p < .05 and bold rows with adjusted p < .05. Save the table as an image and Excel file. Create a separate violin plot and a separate confidence-interval plot for each pair.
 #
 # **Code explanation:** The script compares campaign-average raw fatality estimates using two-sided Welch tests. Bonferroni correction is applied within each factor family. It makes one violin plot for each pair on the log1p scale and one two-row confidence-interval plot showing each subgroup mean and its 95% t interval on the raw scale. It saves and displays the full table and all 20 pairwise plots. Campaign-size pairwise inference uses only the requested binned groups (<10,000 vs. >=10,000); the descriptive graph retains the six original size categories.
 #
-# **Assumptions:** Each campaign is represented by its mean of available annual `fatalities_high` values and its modal valid category code; ties select the lowest code. Campaign-size bins map codes 0–1 to <10,000 and codes 2–5 to >=10,000. Missing values are excluded pair by pair. Welch tests assume independent campaigns within groups and allow unequal variances. Bonferroni adjustment is applied separately within flank response (m=6), violent-flank status (m=3), and binned campaign size (m=1); alpha is 0.05. A single family-wide correction across all 10 comparisons is also reasonable and simpler to explain: it would use m=10 for every test (raw-p cutoff 0.005), making the violent-flank and binned-size corrections more conservative. We retain factor-specific families because each set addresses a distinct grouping question; m is stated here rather than in the column header. The confidence-interval images show separate group-mean intervals, not an interval for the difference. Italic and bold formatting marks p-value thresholds only; it does not imply causation or practical importance.
+# **Assumptions:** Each campaign is represented by its mean of available annual `fatalities_high` values and its modal valid category code; ties select the lowest code. Campaign-size bins map codes 0–1 to <10,000 and codes 2–5 to >=10,000. Missing values are excluded pair by pair. Welch tests assume independent campaigns within groups and allow unequal variances. Bonferroni adjustment is applied separately within flank response (m=6), violent-flank status (m=3), and binned campaign size (m=1); alpha is 0.05. A single family-wide correction across all 10 comparisons is also reasonable and simpler to explain: it would use m=10 for every test (raw-p cutoff 0.005), making the violent-flank and binned-size corrections more conservative. We retain factor-specific families because each set addresses a distinct grouping question; the family sizes and rationale are stated here and printed in the code output. The confidence-interval images show separate group-mean intervals, not an interval for the difference. Italic and bold formatting marks p-value thresholds only; it does not imply causation or practical importance.
 #
 # **Flags:** Campaigns can span multiple years and may change category over time. Modal-category aggregation hides that variation. `fatalities_high` is an annual estimate, so the campaign outcome is its average across observed years, not a campaign total. Campaign end year is the latest year recorded for that ID, used as a proxy for an end date because the source provides annual observations rather than exact start/end dates. Campaigns with missing group codes or estimates are omitted from the corresponding comparison. The highly skewed raw outcome and small size-category groups can make means and t-based intervals sensitive to a few campaigns.
 #
@@ -306,6 +308,7 @@ for column, spec in pairwise_specs.items():
     for row in family_rows:
         row["Bonferroni-adjusted p-value"] = min(row["Two-tailed p-value"] * number_of_family_tests, 1.0)
         pairwise_rows.append(row)
+    print(f"Bonferroni family size for {spec['short_title']}: m={number_of_family_tests}")
 
 pairwise_table = pd.DataFrame(pairwise_rows)
 adjusted_p_header = "Bonferroni-adjusted p-value (α/m)"
