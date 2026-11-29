@@ -1,32 +1,24 @@
-Make a Jupyter notebook and GitHub code repository.
+# Original AI prompt
 
-Divide it into 4 code blocks: data upload/package installation, cleaning, descriptive graphs, pairwise comparisons.
+Make a Jupyter notebook and update the GitHub repository. Divide the notebook into four code sections: data upload/package installation, cleaning, descriptive graphs, and pairwise comparisons. Before each section, include the relevant prompt text, a separate explanation of the code, and explicit assumptions. Do not create new functions; keep the code modular. Run the script and display the graphs.
 
-Before each section, include written text with relevant sections of this prompt and separate code explanations. Explicitly state assumptions. Do not create new functions. Keep the code as a modular script. Run the script to ensure it works and display the graphs.
+Use violin plots with quartiles, a white-circle mean, and individual points with transparency and jitter. Use an editorial style, limited colorblind-friendly palette, consistent group colors, legends to the right, simple titles, clear space between title and subtitle, and rotate x-axis labels slightly if they risk overlap.
 
-Produce violin plots with quartiles and means marked. Include individual points with some transparency and jitter. Use an editorial style, a limited colorblind-friendly palette, and distinct but consistent colors for groups across plots. Put legends to the right of graphs and mark means with white circles. Use simple titles and legends, enough gap between titles and subtitles, and rotate x-axis labels slightly when they might overlap.
+1. Data upload: specify package versions.
+2. Cleaning: replace -99 with NaN.
+3. Descriptive graphs:
+   - Make a campaign-level copy grouped by campaign ID. Each campaign has an observed start year and end year.
+   - Classify campaigns ending in 1994 or before versus after 1994. The end year is the latest year recorded for that ID.
+   - Compare the campaign-average `fatalities_high` for the two periods (`avFatal_1994_and_before` and `avFatal_post_1994`) with a two-tailed Welch t-test of H0: mean difference = 0, alpha = 0.05.
+   - Create `log_adjusted_fatalities = log1p(fatalities_high)` and produce a horizontal mean/95% confidence-interval number line and a violin plot for the two periods.
+   - Group campaign records by ID; create violin plots of log-adjusted fatalities by flank response, violent-flank status, and campaign size with descriptive category labels.
+4. Pairwise comparisons:
+   - Use campaign-level records, with one mean `fatalities_high` and a modal valid category per campaign ID.
+   - Create `binned_campaign_size`: less than 10,000 for campaign-size codes below 2, and 10,000 or greater for codes 2 through 5.
+   - Compare all subgroup pairs within flank response, violent-flank status, and all original campaign-size groups, plus the binned campaign-size contrast. Include comparison label, first-group mean, second-group mean, mean difference, standard error of the difference, two-tailed p-value, and Bonferroni-adjusted p-value. Italicize rows with raw p < .05 and bold rows with adjusted p < .05.
+   - Export the table as an image and an Excel file.
+   - Create one separate violin plot and one separate mean/95% confidence-interval plot for each subgroup pair. Each CI figure should show only the two compared groups on the y-axis and their mean fatality estimates with intervals on the x-axis.
 
-1. Data upload
-   1. Specify package versions.
-2. Cleaning
-   1. Replace -99 with NaN.
-3. Descriptive graphs
-   1. Analysis by year
-      1. Copy the original data and group by campaign ID.
-      2. Group campaigns ending in 1994 or before versus campaigns ending after 1994.
-      3. Calculate the average fatalities_high for each period and compare avFatal_1994_and_before with avFatal_post_1994.
-      4. Run a two-tailed t-test with H0: avFatal_1994_and_before - avFatal_post_1994 = 0 at alpha = 0.05.
-      5. Create log_adjusted_fatalities from fatalities_high.
-      6. Use log_adjusted_fatalities by period to create two figures: a linear number line with confidence intervals and a violin plot.
-   2. Analysis by group
-      1. Copy the original data and group by campaign ID.
-      2. Create log_adjusted_fatalities and violin plots for flank response, presence of a violent flank, and campaign size.
-      3. Replace numerical category codes with descriptive x-axis labels.
-4. Pairwise comparisons
-   1. Copy the original data and group by campaign ID.
-   2. Create a table with columns for the pair compared, the first group's average high-fatality estimate, the difference in means (first minus second), the standard error of the difference, the two-tailed p-value for H0 that the difference is zero, and the Bonferroni-adjusted p-value.
-   3. Include every subgroup pair within flank response, violent-flank status, and campaign-size categories, and save/display the table as an image.
-   4. Create a separate violin-plot image for every subgroup pair.
-   5. Create a separate confidence-interval image for every subgroup pair. Each plot includes only the two subgroups being compared on the y-axis and their estimated high-fatality averages with confidence intervals on the x-axis. Reduce whitespace between the two y-axis labels.
+Do not perform regression or ANOVA. Delete previous output folders and save the new generated outputs in the versioned output folder. Update this prompt record, the notebook, and the outputs in the repository. Do not commit source data.
 
-Do not run regression or ANOVA analyses. Delete previous output folders when replacing them with the new output folder.
+Document how annual records are combined into campaigns and explain any assumptions or flags: category codes are summarized by their within-campaign mode (ties go to the lowest code); annual `fatalities_high` values are averaged, not summed; campaign end year is the maximum observed year; missing values are excluded; and campaign-level tests assume independent campaigns. Explain how campaign-size category codes map to the requested 10,000 threshold.
