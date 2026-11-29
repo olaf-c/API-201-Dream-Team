@@ -14,7 +14,7 @@
 - Preserve descriptive labels for coded categories. Do not add significance stars without an explicitly requested test and stated threshold.
 
 ## Notebook and visual conventions
-- Preserve the four notebook code sections: data upload/package installation, cleaning, analysis by year, and analysis by group.
+- Preserve the four notebook code sections: data upload/package installation, cleaning, descriptive graphs, pairwise comparisons
 - Keep notebook code aligned with the modular script when both are present. Pin package versions in the requirements file.
 - Replace numeric and text -99 sentinels with missing values before analysis.
 - Preserve the established restrained, colorblind-friendly palette, consistent group colors, right-side legends, white-circle mean markers, quartile lines, and readable jittered observations unless the user requests a change.
