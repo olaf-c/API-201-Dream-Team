@@ -39,4 +39,6 @@ Dates below use America/New_York and follow the dated activity in the chat log. 
 - Added year-period mean confidence intervals, pair-specific violin panels, and horizontal pairwise confidence-interval number lines; corrected the campaign-size interval axis to show thousands and avoid overlapping tick labels.
 - Ran the modular script successfully. It generated 13 figures, including the pairwise comparison table image. No source data was added to the repository.
 - Refreshed the original AI prompt text, notebook gallery, results summary, and modular Python script; added the figures to a new revision-named output folder.
+- Followed the clarification that no regression or ANOVA analysis was requested: replaced the regression figure with descriptive annual means and bootstrap confidence intervals and removed regression language from the prompt, notebook, and results summary. No ANOVA was present in the active analysis.
+- Regenerated the 13 figures and pairwise table in a fresh versioned output folder; retained the four requested notebook code sections and added assumptions for annual bootstrap intervals and pairwise Welch confidence intervals.
 
