@@ -2,30 +2,31 @@ Make a Jupyter notebook and GitHub code repository.
 
 Divide it into 4 code blocks: data upload/package installation, cleaning, descriptive graphs, pairwise comparisons.
 
-Before each section, include written text with relevant sections of this prompt and a separate additional explanation of the code. Explicitly state assumptions. Do not create new functions. Keep the code as a modular script. Run the script to ensure it works and display the graphs.
+Before each section, include written text with relevant sections of this prompt and separate code explanations. Explicitly state assumptions. Do not create new functions. Keep the code as a modular script. Run the script to ensure it works and display the graphs.
 
-Produce editorial-style violin plots with quartiles and mean marked. Include the individual points with some transparency and jitter. Use a limited colorblind-friendly palette. Use different colors for different groups and keep them consistent between plots. Put legends to the right. Use a white circle for the mean. Use simple titles and legends. Leave enough gap between title and subtitle to prevent overlap. Slightly rotate x-axis labels when they are likely to overlap.
+Produce violin plots with quartiles and means marked. Include individual points with some transparency and jitter. Use an editorial style, a limited colorblind-friendly palette, and distinct but consistent colors for groups across plots. Put legends to the right of graphs and mark means with white circles. Use simple titles and legends, enough gap between titles and subtitles, and rotate x-axis labels slightly when they might overlap.
 
 1. Data upload
-   - Specify package versions.
+   1. Specify package versions.
 2. Cleaning
-   - Replace -99 with NaN.
+   1. Replace -99 with NaN.
 3. Descriptive graphs
-   - Analysis by year:
-     - Copy the original data and group into 1994 or before and after 1994.
-     - Calculate the mean fatalities_high for both periods and compare avFatal_1994_and_before with avFatal_post_1994.
-     - Run a two-tailed t-test with H0: avFatal_1994_and_before - avFatal_post_1994 = 0 and alpha = 0.05.
-     - Create log_adjusted_fatalities from fatalities_high.
-     - Use log_adjusted_fatalities grouped by <=1994 and >1994 to create two figures: a linear number-line estimate with confidence intervals, and a violin plot.
-   - Analysis by group:
-     - Copy the original data and group by ID.
-     - Create log_adjusted_fatalities and violin plots by flank response, presence of a violent flank, and campaign size.
-     - Replace numerical codes with descriptive x-axis labels.
+   1. Analysis by year
+      1. Copy the original data and group by campaign ID.
+      2. Group campaigns ending in 1994 or before versus campaigns ending after 1994.
+      3. Calculate the average fatalities_high for each period and compare avFatal_1994_and_before with avFatal_post_1994.
+      4. Run a two-tailed t-test with H0: avFatal_1994_and_before - avFatal_post_1994 = 0 at alpha = 0.05.
+      5. Create log_adjusted_fatalities from fatalities_high.
+      6. Use log_adjusted_fatalities by period to create two figures: a linear number line with confidence intervals and a violin plot.
+   2. Analysis by group
+      1. Copy the original data and group by campaign ID.
+      2. Create log_adjusted_fatalities and violin plots for flank response, presence of a violent flank, and campaign size.
+      3. Replace numerical category codes with descriptive x-axis labels.
 4. Pairwise comparisons
-   - Compare all subgroups within flank response, violent-flank status, and campaign size.
-   - Create a table with the pair being compared, the first group's average high-fatality estimate, the difference in means (first minus second), the two-tailed p-value for H0 that the difference is zero, and the Bonferroni-adjusted p-value.
-   - Save and display the table as an image.
-   - Create a violin plot for every pairwise comparison.
-   - Create a number-line confidence-interval chart for every pairwise comparison, with pair labels on the y-axis and estimated mean fatality difference and its confidence interval on the x-axis.
+   1. Copy the original data and group by campaign ID.
+   2. Create a table with columns for the pair compared, the first group's average high-fatality estimate, the difference in means (first minus second), the standard error of the difference, the two-tailed p-value for H0 that the difference is zero, and the Bonferroni-adjusted p-value.
+   3. Include every subgroup pair within flank response, violent-flank status, and campaign-size categories, and save/display the table as an image.
+   4. Create a separate violin-plot image for every subgroup pair.
+   5. Create a separate confidence-interval image for every subgroup pair. Each plot includes only the two subgroups being compared on the y-axis and their estimated high-fatality averages with confidence intervals on the x-axis. Reduce whitespace between the two y-axis labels.
 
-No regression or ANOVA analysis is requested.
+Do not run regression or ANOVA analyses. Delete previous output folders when replacing them with the new output folder.
