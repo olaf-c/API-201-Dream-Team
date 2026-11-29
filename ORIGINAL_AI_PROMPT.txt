@@ -2,19 +2,18 @@ Make a Jupyter notebook and GitHub code repository.
 
 Divide it into 4 code blocks: data upload/package installation, cleaning, descriptive graphs, pairwise comparisons.
 
-Before each section, include written text with relevant sections of this prompt and a separate explanation of the code. Explicitly state assumptions. Do not create new functions. Keep the code as a modular script. Run the script to ensure it works and display the graphs.
+Before each section, include written text with relevant sections of this prompt and a separate additional explanation of the code. Explicitly state assumptions. Do not create new functions. Keep the code as a modular script. Run the script to ensure it works and display the graphs.
 
-Produce editorial-style violin plots with quartiles and mean marked. Include the individual points with transparency and jitter. Use a limited colorblind-friendly palette. Use different colors for different groups and keep colors consistent between plots. Put legends to the right. Use a white circle for the mean. Use simple titles and legends, separate titles from subtitles so they do not overlap, and slightly rotate x-axis labels when they are likely to overlap.
+Produce editorial-style violin plots with quartiles and mean marked. Include the individual points with some transparency and jitter. Use a limited colorblind-friendly palette. Use different colors for different groups and keep them consistent between plots. Put legends to the right. Use a white circle for the mean. Use simple titles and legends. Leave enough gap between title and subtitle to prevent overlap. Slightly rotate x-axis labels when they are likely to overlap.
 
 1. Data upload
    - Specify package versions.
 2. Cleaning
    - Replace -99 with NaN.
 3. Descriptive graphs
-   - Plot annual mean fatalities_high (Peak Fatality Estimate) by year on a log-adjusted y-axis, colored by successful/not successful, with confidence intervals. Do not fit a regression.
    - Analysis by year:
      - Copy the original data and group into 1994 or before and after 1994.
-     - Calculate the mean fatalities_high in each period and compare avFatal_1994_and_before with avFatal_post_1994.
+     - Calculate the mean fatalities_high for both periods and compare avFatal_1994_and_before with avFatal_post_1994.
      - Run a two-tailed t-test with H0: avFatal_1994_and_before - avFatal_post_1994 = 0 and alpha = 0.05.
      - Create log_adjusted_fatalities from fatalities_high.
      - Use log_adjusted_fatalities grouped by <=1994 and >1994 to create two figures: a linear number-line estimate with confidence intervals, and a violin plot.
