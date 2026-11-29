@@ -29,7 +29,7 @@ There are 188 campaigns ending in 1994 or before and 161 ending after 1994. The 
 
 A two-tailed Welch t-test gives t = 1.335, df = 187.03, p = 0.1835. At alpha = 0.05, we fail to reject the null hypothesis that the two population means are equal. This does not prove the means are the same; the observed estimates are noisy and highly skewed. A few large values affect raw means and Welch’s standard error. The test treats independent campaigns, rather than annual rows, as observations and permits unequal group variances.
 
-The period violin and mean/CI chart use `log1p` campaign means for visualization. The inferential test above uses raw campaign means, as specified. The plotted log-scale means therefore do not numerically match the raw means in the test.
+The period violin and mean/CI chart use `log1p` campaign means for visualization; each violin-plot point is one campaign mean, not a campaign-year record. The inferential test above uses raw campaign means, as specified. The plotted log-scale means therefore do not numerically match the raw means in the test.
 
 ## Pairwise comparisons
 
