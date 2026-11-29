@@ -44,7 +44,7 @@ sns.set_theme(style="whitegrid", rc={
 })
 
 DATA_PATH = pathlib.Path("data/NAVCO2-1_ForPublication.xlsx")
-OUTPUT_DIR = pathlib.Path("output_8827b99")
+OUTPUT_DIR = pathlib.Path("output_c045d49")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 try:
     from google.colab import files
@@ -258,17 +258,17 @@ for column, spec in category_specs.items():
 # %% [markdown]
 # ## 4. Pairwise comparisons
 #
-# **Requested prompt:** “Group by campaign ID”; create a table comparing every pair of flank-response, violent-flank, and campaign-size subgroups, with both group means, their difference, standard error, two-tailed p-value, and Bonferroni-adjusted p-value. Italicize rows with raw p < .05 and bold rows with adjusted p < .05. Save the table as an image and Excel file. Create a separate violin plot and a separate confidence-interval plot for each pair.
+# **Requested prompt:** “Group by campaign ID”; create a table comparing every pair of flank-response and violent-flank subgroups, plus the two binned campaign-size groups, with both group means, their difference, standard error, two-tailed p-value, and Bonferroni-adjusted p-value. Italicize rows with raw p < .05 and bold rows with adjusted p < .05. Save the table as an image and Excel file. Create a separate violin plot and a separate confidence-interval plot for each pair.
 #
-# **Code explanation:** The script compares campaign-average raw fatality estimates using two-sided Welch tests. Bonferroni correction is applied within each factor family. It makes one violin plot for each pair on the log1p scale and one two-row confidence-interval plot showing each subgroup mean and its 95% t interval on the raw scale. It saves and displays the full table and all 50 pairwise plots. Campaign-size comparisons include all six original category codes plus one additional binned contrast (<10,000 vs. >=10,000).
+# **Code explanation:** The script compares campaign-average raw fatality estimates using two-sided Welch tests. Bonferroni correction is applied within each factor family. It makes one violin plot for each pair on the log1p scale and one two-row confidence-interval plot showing each subgroup mean and its 95% t interval on the raw scale. It saves and displays the full table and all 20 pairwise plots. Campaign-size pairwise inference uses only the requested binned groups (<10,000 vs. >=10,000); the descriptive graph retains the six original size categories.
 #
-# **Assumptions:** Each campaign is represented by its mean of available annual `fatalities_high` values and its modal valid category code; ties select the lowest code. Campaign-size bins map codes 0–1 to <10,000 and codes 2–5 to >=10,000. Missing values are excluded pair by pair. Welch tests assume independent campaigns within groups and allow unequal variances. Bonferroni adjustment is applied separately within flank response, violent-flank status, original campaign-size categories, and the single binned-size test. The confidence-interval images show separate group-mean intervals, not an interval for the difference. Italic and bold formatting marks p-value thresholds only; it does not imply causation or practical importance.
+# **Assumptions:** Each campaign is represented by its mean of available annual `fatalities_high` values and its modal valid category code; ties select the lowest code. Campaign-size bins map codes 0–1 to <10,000 and codes 2–5 to >=10,000. Missing values are excluded pair by pair. Welch tests assume independent campaigns within groups and allow unequal variances. Bonferroni adjustment is applied separately within flank response (m=6), violent-flank status (m=3), and binned campaign size (m=1); alpha is 0.05. The adjusted-p header states these family sizes explicitly. The confidence-interval images show separate group-mean intervals, not an interval for the difference. Italic and bold formatting marks p-value thresholds only; it does not imply causation or practical importance.
 #
 # **Flags:** Campaigns can span multiple years and may change category over time. Modal-category aggregation hides that variation. `fatalities_high` is an annual estimate, so the campaign outcome is its average across observed years, not a campaign total. Campaign end year is the latest year recorded for that ID, used as a proxy for an end date because the source provides annual observations rather than exact start/end dates. Campaigns with missing group codes or estimates are omitted from the corresponding comparison. The highly skewed raw outcome and small size-category groups can make means and t-based intervals sensitive to a few campaigns.
 #
 # %%
 
-pairwise_specs = dict(category_specs)
+pairwise_specs = {column: category_specs[column] for column in ["flank_response", "violent_flank"]}
 pairwise_specs["binned_campaign_size"] = {
     "title": "Fatality estimates by binned campaign size",
     "short_title": "Binned campaign size",
@@ -308,7 +308,10 @@ for column, spec in pairwise_specs.items():
         pairwise_rows.append(row)
 
 pairwise_table = pd.DataFrame(pairwise_rows)
-pairwise_display = pairwise_table.drop(columns=["Factor", "Code first", "Code second"])
+adjusted_p_header = "Bonferroni p (α/m; m=6/3/1)"
+pairwise_display = pairwise_table.drop(columns=["Factor", "Code first", "Code second"]).rename(
+    columns={"Bonferroni-adjusted p-value": adjusted_p_header}
+)
 print(f"Pairwise Welch comparisons: {len(pairwise_display)}")
 print("Bonferroni adjustment is within each grouping family.")
 display(pairwise_display.round(6))
@@ -319,14 +322,19 @@ excel_path = OUTPUT_DIR / "pairwise_comparisons.xlsx"
 with pd.ExcelWriter(excel_path, engine="openpyxl") as writer:
     pairwise_display.to_excel(writer, index=False, sheet_name="Pairwise comparisons")
 from openpyxl import load_workbook
+from openpyxl.styles import Alignment
 excel_workbook = load_workbook(excel_path)
 excel_sheet = excel_workbook["Pairwise comparisons"]
 for excel_row, (_, row) in enumerate(pairwise_display.iterrows(), start=2):
     for excel_cell in excel_sheet[excel_row]:
         excel_cell.font = excel_cell.font.copy(
             italic=row["Two-tailed p-value"] < alpha,
-            bold=row["Bonferroni-adjusted p-value"] < alpha,
+            bold=row[adjusted_p_header] < alpha,
         )
+excel_sheet.column_dimensions["G"].width = 44
+excel_sheet.row_dimensions[1].height = 34
+for excel_cell in excel_sheet[1]:
+    excel_cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
 excel_workbook.save(excel_path)
 
 # Render the complete table with significance styling.
@@ -339,17 +347,17 @@ for _, row in pairwise_display.iterrows():
         f"{row['Difference in means (first − second)']:,.1f}",
         f"{row['Standard error of difference']:,.1f}",
         f"{row['Two-tailed p-value']:.4g}",
-        f"{row['Bonferroni-adjusted p-value']:.4g}",
+        f"{row[adjusted_p_header]:.4g}",
     ])
-fig, ax = plt.subplots(figsize=(21, max(8, len(table_rows) * 0.34)))
+fig, ax = plt.subplots(figsize=(18, max(5.8, len(table_rows) * 0.48)))
 ax.axis("off")
 fig.suptitle("Pairwise comparisons of campaign fatality estimates", x=0.035, y=0.99,
              ha="left", fontsize=17, fontweight="bold")
-fig.text(0.035, 0.965, "Welch two-sided tests; Bonferroni adjusted within factor; italics: raw p < .05; bold: adjusted p < .05",
+fig.text(0.035, 0.92, "Two-sided Welch tests; adjusted p = min(p×m, 1). m=6 flank response, 3 violent-flank status, 1 binned size. Italics: raw p < .05; bold: adjusted p < .05",
          ha="left", color=MUTED, fontsize=9)
 table = ax.table(cellText=table_rows,
                  colLabels=["Comparison", "First-group mean", "Second-group mean", "Mean difference",
-                            "SE difference", "Two-tailed p", "Bonferroni-adjusted p"],
+                            "SE difference", "Two-tailed p", adjusted_p_header],
                  colWidths=[0.27, 0.12, 0.12, 0.14, 0.12, 0.10, 0.13],
                  cellLoc="left", loc="center")
 table.auto_set_font_size(False)
@@ -365,8 +373,8 @@ for (row_index, column_index), cell in table.get_celld().items():
         cell.set_facecolor("#F1E8E2" if row_index % 2 == 0 else PAPER)
         cell.set_text_props(color=INK,
                             style="italic" if result_row["Two-tailed p-value"] < alpha else "normal",
-                            weight="bold" if result_row["Bonferroni-adjusted p-value"] < alpha else "normal")
-fig.subplots_adjust(left=0.02, right=0.98, top=0.94, bottom=0.025)
+                            weight="bold" if result_row[adjusted_p_header] < alpha else "normal")
+fig.subplots_adjust(left=0.02, right=0.98, top=0.87, bottom=0.05)
 fig.savefig(OUTPUT_DIR / "04_pairwise_comparisons.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
 plt.show()
 plt.close(fig)
