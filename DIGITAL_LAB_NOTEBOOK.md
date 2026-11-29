@@ -29,3 +29,9 @@ Dates below use America/New_York and follow the dated activity in the chat log. 
 - Added a three-factor set of pairwise mean-difference line charts with 95% Welch confidence intervals; updated the pairwise table to include interval bounds.
 - Ran the modular script successfully. It generated 11 figures/tables in the new `output_ba65064/` directory. No source data was uploaded.
 - Updated repository guidance and results documentation to describe the current methods and output-folder convention.
+
+## 2026-11-29
+- Restored visibility of analysis outputs after finding the updated notebook had no saved figures and the new output folder contained only a placeholder.
+- Uploaded all 11 generated PNG figures and the pairwise comparison table to `output_ba65064/`.
+- Added a generated-figures gallery to the notebook so the annual estimate chart, group violins, pairwise confidence-interval charts, and table are visible when browsing the notebook.
+- No analysis methods or source data were changed.
