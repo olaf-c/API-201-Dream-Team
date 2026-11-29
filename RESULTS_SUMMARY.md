@@ -4,7 +4,7 @@
 
 The analysis uses 2,717 annual campaign records across 384 campaign IDs. It replaces `-99` with missing values. One campaign contributes one analysis row: `fatalities_high` is the mean of its nonmissing annual estimates, and each grouping variable is represented by its modal nonmissing annual code. If a campaign has tied modal codes, the smallest code wins. The campaign end year is the maximum observed year for that ID, and start year is the minimum. This is a proxy based on annual observations, not an official campaign end date.
 
-The fatality estimate is annual, so averaging it across a campaign describes its average observed annual estimate; it does not estimate cumulative campaign fatalities. Category modes can hide changes in a campaign's response, violence, or size over time. Missing outcomes and missing category codes are excluded from the applicable analysis.
+The fatality estimate is annual, so averaging it across a campaign describes its average observed annual estimate; it does not estimate cumulative campaign fatalities. Category modes can hide changes in a campaign's response, violence, or size over time. Missing outcomes and missing category codes are excluded from the applicable analysis. Although the workbook has 384 campaign IDs, 35 have no nonmissing `fatalities_high` value and are excluded from campaign-level fatality analyses, leaving 349 campaigns.
 
 ## Campaign-size subgroup counts
 
