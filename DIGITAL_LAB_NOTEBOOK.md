@@ -50,7 +50,7 @@ Dates below use America/New_York and follow the dated activity in the chat log. 
 ## 2026-11-29
 - Switched the year comparison and group summaries to campaign-level aggregation: average annual `fatalities_high` within campaign ID, assign period by the latest observed year, and combine category codes by mode (ties go to the lowest code).
 - Documented the proxy end-year rule, the loss of within-campaign category changes under modal aggregation, and the distinction between average annual estimates and campaign totals.
-- Added the two-bin campaign-size contrast (<10,000 vs. 10,000 or greater) while retaining all six original size categories. Counts among the 349 campaigns with usable fatality estimates are: 27, 114, 130, 47, 7, and 17 across the six size bands; 7 have missing size. The binned counts are 141 and 201.
+- Added the two-bin campaign-size contrast (<10,000 vs. 10,000 or greater) while retaining all six original size categories. Counts among the 349 campaigns with usable fatality estimates (35 of the 384 IDs lack any usable fatality estimate) are: 27, 114, 130, 47, 7, and 17 across the six size bands; 7 have missing size. The binned counts are 141 and 201.
 - Expanded the pairwise table with both group means, mean difference, standard error, two-sided p-value, and within-family Bonferroni p-value. Added italic raw-p and bold adjusted-p formatting in the table image and Excel workbook.
 - Generated and ran the modular script successfully. It saved 56 PNGs and the Excel table under `output_8827b99/`; no regression or ANOVA was run.
 - Before uploading, checked that the notebook has four code sections, the script defines no user functions, the generated figures and workbook are present, and the source workbook is excluded.
