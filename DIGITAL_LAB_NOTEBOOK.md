@@ -35,3 +35,8 @@ Dates below use America/New_York and follow the dated activity in the chat log. 
 - Uploaded all 11 generated PNG figures and the pairwise comparison table to `output_ba65064/`.
 - Added a generated-figures gallery to the notebook so the annual estimate chart, group violins, pairwise confidence-interval charts, and table are visible when browsing the notebook.
 - No analysis methods or source data were changed.
+- Updated the requested analysis structure to four sections: upload/packages, cleaning, descriptive graphs, and pairwise comparisons. Reintroduced separate success-group regressions because the latest prompt requested them.
+- Added year-period mean confidence intervals, pair-specific violin panels, and horizontal pairwise confidence-interval number lines; corrected the campaign-size interval axis to show thousands and avoid overlapping tick labels.
+- Ran the modular script successfully. It generated 13 figures, including the pairwise comparison table image. No source data was added to the repository.
+- Refreshed the original AI prompt text, notebook gallery, results summary, and modular Python script; added the figures to a new revision-named output folder.
+
