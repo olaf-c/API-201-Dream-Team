@@ -43,4 +43,7 @@ Dates below use America/New_York and follow the dated activity in the chat log. 
 - Regenerated the 13 figures and pairwise table in a fresh versioned output folder; retained the four requested notebook code sections and added assumptions for annual bootstrap intervals and pairwise Welch confidence intervals.
 - Applied the later prompt revision: removed the annual success-group chart as well as regression code, leaving the specified pre/post-1994 and campaign-group descriptive figures. No ANOVA analysis is included.
 - Regenerated 12 requested figures and table assets in the fresh `output_1c34ea8/` directory and refreshed the notebook gallery and original prompt text.
+- Reworked the year analysis to aggregate fatalities by campaign ID and classify campaigns by their latest observed year; used campaign-level means in the Welch comparison.
+- Added standard error of the difference to the pairwise table. Produced separate violin and two-group mean confidence-interval images for every one of the 24 subgroup pairs (48 pair-specific figures).
+- Deleted all prior versioned output folders and replaced them with 54 images in `output_113acfc/`. Updated the notebook, prompt, and results summary. The active script contains no regression, ANOVA, or user-defined functions.
 
