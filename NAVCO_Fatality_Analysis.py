@@ -169,7 +169,7 @@ legend_handles.append(Line2D([0], [0], marker="o", linestyle="", markerfacecolor
                              markeredgecolor=INK, label="Mean"))
 ax.legend(handles=legend_handles, frameon=False, loc="center left", bbox_to_anchor=(1.02, 0.5), fontsize=8)
 fig.suptitle("Fatality estimates by period", x=0.09, y=0.99, ha="left", fontsize=17, fontweight="bold")
-fig.text(0.09, 0.90, "Quartiles shown; white circles mark means; translucent points are campaigns",
+fig.text(0.09, 0.90, "Each dot is one campaign average; quartiles are shown and white circles mark log-scale means",
          ha="left", color=MUTED, fontsize=9)
 ax.set_xlabel("")
 ax.set_ylabel("log(1 + Peak Fatality Estimate)")
