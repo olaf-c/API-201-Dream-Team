@@ -55,4 +55,5 @@ Dates below use America/New_York and follow the dated activity in the chat log. 
 - Generated and ran the modular script successfully. It saved 56 PNGs and the Excel table under `output_8827b99/`; no regression or ANOVA was run.
 - Before uploading, checked that the notebook has four code sections, the script defines no user functions, the generated figures and workbook are present, and the source workbook is excluded.
 - Replaced the prior output folder in GitHub with the new 56-figure set and table. Updated the notebook, original prompt, results summary, and this log.
+- Corrected the year-violin subtitle to state that each point is one campaign average. The campaign-level data aggregation was already correct; the saved PNG had an outdated caption because the image was generated before that caption edit. Regenerated the affected charts and clarified the prompt wording.
 - The period Welch test returned p = 0.1835. Three pairwise raw p-values were below .05, but none remained below .05 after Bonferroni adjustment.
