@@ -1,67 +1,24 @@
-Make a jupyter notebook and github code repository:
+# Original AI prompt
 
+Make a Jupyter notebook and update the GitHub repository. Divide the notebook into four code sections: data upload/package installation, cleaning, descriptive graphs, and pairwise comparisons. Before each section, include the relevant prompt text, a separate explanation of the code, and explicit assumptions. Do not create new functions; keep the code modular. Run the script and display the graphs.
 
+Use violin plots with quartiles, a white-circle mean, and individual points with transparency and jitter. Use an editorial style, limited colorblind-friendly palette, consistent group colors, legends to the right, simple titles, clear space between title and subtitle, and rotate x-axis labels slightly if they risk overlap.
 
-Divide it into 4 code blocks: data upload/package installation, cleaning, descriptive graphs, pairwise comparisons
+1. Data upload: specify package versions.
+2. Cleaning: replace -99 with NaN.
+3. Descriptive graphs:
+   - Make a campaign-level copy grouped by campaign ID. Each campaign has an observed start year and end year.
+   - Classify campaigns ending in 1994 or before versus after 1994. The end year is the latest year recorded for that ID.
+   - Compare the campaign-average `fatalities_high` for the two periods (`avFatal_1994_and_before` and `avFatal_post_1994`) with a two-tailed Welch t-test of H0: mean difference = 0, alpha = 0.05.
+   - Create `log_adjusted_fatalities = log1p(fatalities_high)` and produce a horizontal mean/95% confidence-interval number line and a violin plot for the two periods.
+   - Group campaign records by ID; create violin plots of log-adjusted fatalities by flank response, violent-flank status, and campaign size with descriptive category labels.
+4. Pairwise comparisons:
+   - Use campaign-level records, with one mean `fatalities_high` and a modal valid category per campaign ID.
+   - Create `binned_campaign_size`: less than 10,000 for campaign-size codes below 2, and 10,000 or greater for codes 2 through 5.
+   - Compare all subgroup pairs within flank response, violent-flank status, and `binned_campaign_size` only. Keep the six original campaign-size categories in the descriptive graph, but do not run pairwise tests among them. Include comparison label, first-group mean, second-group mean, mean difference, standard error of the difference, two-tailed p-value, and Bonferroni-adjusted p-value. The adjusted-p column header must show α/m without listing the family-specific m values. Print the numerical m used for each family separately and explain the family sizes and reason for the correction in the written notebook text above the pairwise code: m=6 flank-response comparisons, m=3 violent-flank comparisons, and m=1 binned-size comparison. Also explain that one family across all 10 tests (m=10) is a reasonable, more conservative alternative. Keep the column header concise enough to fit in both the table image and Excel workbook. Italicize rows with raw p < .05 and bold rows with adjusted p < .05.
+   - Export the table as an image and an Excel file.
+   - Create one separate violin plot and one separate mean/95% confidence-interval plot for each subgroup pair. Each CI figure should show only the two compared groups on the y-axis and their mean fatality estimates with intervals on the x-axis.
 
+Do not perform regression or ANOVA. Delete previous output folders and save the new generated outputs in the versioned output folder. Update this prompt record, the notebook, and the outputs in the repository. Do not commit source data.
 
-
-Before each section, include a written text with relevant sections of this prompt and a separate additional explanation of the code and explicitly state any assumptions. Do not create new functions. Keep the code as a modular script. Run the script to ensure it works and print out the graphs.&#x20;
-
-
-
-Produce the violin plots with quartiles and mean marked.  Include the individual points with some transparency and some jitter.  Produce the graphs in an editorial style like you would see in a NYT data analysis. Use a limited palette of colorblind friendly colors. Use different colors for different groups and keep them consistent between plots. The legends should be to the right of the graph. Use a white circle for mean. Simple titles and legends. Increase the gap between the title and subtitle so they don't overlap. If x axis text looks like it will overlap rotate it slightly.
-
-
-
-When you are grouping by campaign or by end year. Describe how you are merging different flank responses, Presence of a violent flank, size of campaign, and high_fatality estimate. Please raise any flags I might be concerned by.
-
-1. Data upload
-   1. specify package versions
-2. Cleaning
-   1. Replace -99 with NaN
-3. Descriptive Graphs&#x20;
-   1. &#x20;Analysis by Year
-      1. Copy the original data and group by campaign ID. Each group is one campaign with a start date and end date.&#x20;
-      2. Group by campaigns ending on 1994 or before and campaigns ending after 1994
-      3. Take average fatalities_high of both and compare avFatal_1994_and_before and avFatal_post_1994 for&#x20;
-      4. Do a two-tailed t-test with H0 being avFatal_1994_and_before - avFatal_post_1994 =0, use an alpha of 0.05. Print the result
-      5. Create a new column of log_adjusted_fatalities from fatalities_high
-      6. Use log_adjusted_fatalities grouped by <=1994 and >1994, to produce two separate figures (1 linear number line with confidence intervals and the other a violin plot, include the t-test result in the subheader)
-   2. &#x20;Analysis by group
-      1. Copy the original data and group by campaign ID
-      2. Create a new column of log_adjusted_fatalities . Create violin plots of the following categories. Replace the numerical codings with descriptive labels for the x axis.&#x20;
-         1. log_adjusted_fatalities v different flank responses
-         2. log_adjusted_fatalities v Presence of a violent flank&#x20;
-         3. log_adjusted_fatalities v Size of the campaign
-
-4) &#x20;Pairwise comparisons
-   1. Copy the original data and group by campaign ID
-   2. Create a new column, binned_campaign_size&#x20;
-      1. binned_campaign_size contains two categories
-         1. Less than 10,000 if the Size of the campaign is less than 10,000
-         2. 10,000 or greater if the Size of the campaign is greater than 10,000
-   3. Create a table of pair-wise comparisons. with the following columns:
-      1. Column 1 (which pairs are being compared e.g. X v Y)
-      2. Column 2 is the average high_fatality of the first group (e.g. average high_fatality of x)
-      3. Column 3 is the average high_fatality of the second group (e.g. average high_fatality of y)
-      4. Column 4 is difference in mean (e.g. average x - average y)
-      5. Column 5 is the standard error of the difference in mean
-      6. Column 6 is p value based on H0 difference in mean being 0 (i.e. H0: average x - average y = 0).&#x20;
-      7. Column 7 is pvalue adjusted (bonferonni). In the column header include (alpha/m) 
-      8. Include in the table a comparison of all the subgroups within the flank responses, presence of a violent flank, or binned_campaign_size  groupings
-      9. Italicize each row with p values below alpha. bold each row with adjusted p values below alpha.
-      10. Additionally print the table as an image and create an excel table
-   4. Create a violin plots
-      1. Copy the original data and group by campaign ID
-      2. Create a new column of log_adjusted_fatalities . Create violin plots of the following categories. Replace the numerical codings with descriptive labels for the x axis.&#x20;
-      3. Within the groups of flank responses, presence of a violent flank, or binned_campaign_size.&#x20;
-         1. Do a pairwise comparison of each subgroup within these groups. Compare the average high_fatality
-         2. Print each paired violin plot as a separate image.
-   5. Create confidence interval plots
-      1. Within the groups of flank responses, presence of a violent flank, or binned_campaign_size .&#x20;
-         1. Do a pairwise comparison of each subgroup within these groups. Compare the average high_fatality
-         2. Print each confidence interval plot as a separate image.&#x20;
-         3. Y axis contains the two subgroups being compared. Only include the 2 subgroups. X axis is the high_fatality average and the confidence intervals. Reduce the whitespace between each label on the Y axis.&#x20;
-
-No longer do any regression or anova. delete previous output folders. Please update the output, the original_AI prompt text, and the Jupyter notebook in the github.
+Document how annual records are combined into campaigns and explain any assumptions or flags: category codes are summarized by their within-campaign mode (ties go to the lowest code); annual `fatalities_high` values are averaged, not summed; campaign end year is the maximum observed year; missing values are excluded; and campaign-level tests assume independent campaigns. Explain how campaign-size category codes map to the requested 10,000 threshold.
