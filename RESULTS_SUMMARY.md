@@ -1,27 +1,21 @@
 # NAVCO fatality analysis: results summary
 
-**Analysis revision:** `1a72e57` (figures are saved under `output_1a72e57/`).  
+**Analysis revision:** `1c34ea8` (figures are saved under `output_1c34ea8/`).  
 **Interpretive threshold for the period test:** α = 0.05.
 
 ## Prompt summary
 
-The notebook replaces -99 values with missing values and reports annual mean log-adjusted peak fatality estimates by year and final campaign success with 95% bootstrap confidence intervals. It compares 1994 or earlier with post-1994 campaign-year means using a two-tailed Welch t-test and presents log-adjusted estimates with a confidence-interval number line and a violin plot. It then summarizes campaign-level fatality distributions across flank-response, violent-flank, and campaign-size categories. Pairwise comparisons include Welch tests, within-factor Bonferroni adjustment, one violin panel per subgroup pair, a table image, and confidence-interval number lines. No regression or ANOVA is run.
+The notebook replaces -99 values with missing values; compares 1994 or earlier with post-1994 campaign-year fatality estimates; shows log-adjusted means and distributions for the two periods; and describes campaign-level distributions across flank-response, violent-flank, and campaign-size categories. Pairwise comparisons include Welch tests, within-factor Bonferroni adjustment, a violin comparison for every subgroup pair, a table image, and confidence-interval number lines. No over-time regression or ANOVA is run.
 
 ## Data and assumptions
 
 The workbook has 2,717 campaign-year rows across 384 campaign IDs. After cleaning, 907 rows have no fatalities_high value. Each analysis excludes records missing fields it needs.
-
-The annual descriptive chart calculates means of log1p(fatalities_high) by year and final success (0 = not successful; 1 = successful). Its 95% confidence intervals are bootstrap intervals within each year and success group. The lines connect annual estimates; they are not fitted regressions.
 
 The pre/post-1994 comparison uses raw fatalities_high and treats 1994 as part of the first period; post-1994 starts in 1995. It uses a two-sided Welch t-test at α = 0.05. The test treats campaign-year rows as independent even though campaigns can recur across years.
 
 For group and pairwise comparisons, the analysis averages observed annual fatalities_high within ID, giving each campaign one outcome. Each campaign is assigned its modal valid code for the grouping variable; ties use the lowest code. Pairwise comparisons are two-sided Welch t-tests on campaign-level raw mean fatalities. Bonferroni adjustment is applied separately within each factor family. The violin plots use log1p values for display; the table and tests use the raw scale. Pairwise confidence intervals use the Welch-Satterthwaite degrees of freedom.
 
 ## Results by analysis
-
-### Annual estimates by year and final success
-
-The line chart plots the mean of log1p(fatalities_high) by year for campaigns marked successful and not successful, with 95% bootstrap confidence intervals. The chart is descriptive and does not fit a trend or estimate a regression slope. The intervals summarize uncertainty in each annual mean; years with few observations can have wider intervals and more variable means. The chart does not establish a causal relationship.
 
 ### Before/through 1994 versus after 1994
 
