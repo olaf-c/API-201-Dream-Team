@@ -44,7 +44,7 @@ sns.set_theme(style="whitegrid", rc={
 })
 
 DATA_PATH = pathlib.Path("data/NAVCO2-1_ForPublication.xlsx")
-OUTPUT_DIR = pathlib.Path("output_1a72e57")
+OUTPUT_DIR = pathlib.Path("output_1c34ea8")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 try:
     from google.colab import files
@@ -86,34 +86,13 @@ display(df[["id", "year", "fatalities_high", "success", "flank_response", "viole
 # %% [markdown]
 # ## 3. Descriptive graphs
 #
-# **Requested prompt:** Plot log-adjusted Peak Fatality Estimate by year and success with confidence intervals; compare 1994 or before with after 1994 and show a mean confidence-interval chart and violin plot; show group violins for flank response, violent-flank status, and campaign size.
+# **Requested prompt:** Compare 1994 or before with after 1994 and show a mean confidence-interval chart and violin plot; show group violins for flank response, violent-flank status, and campaign size.
 #
-# **Code explanation:** The over-time chart shows annual mean log1p fatalities for successful and not-successful observations, with 95% bootstrap confidence intervals. The year comparison calculates raw mean fatalities and a two-sided Welch t-test, then plots log1p means and their 95% t confidence intervals by period and a log-adjusted violin plot. Group violins use one campaign-level mean fatality value per ID and quartile, mean, and jittered individual marks.
+# **Code explanation:** The year comparison calculates raw mean fatalities and a two-sided Welch t-test, then plots log1p means and their 95% t confidence intervals by period and a log-adjusted violin plot. Group violins use one campaign-level mean fatality value per ID and quartile, mean, and jittered individual marks.
 #
-# **Assumptions:** 1994 belongs to the first period; after-1994 begins in 1995. Success coding is 0 = not successful and 1 = successful. Annual confidence intervals use bootstrap resampling within each year and success category. The Welch test uses campaign-year rows as independent observations, even though campaigns may repeat across years. Campaign-level outcomes average available yearly estimates within ID. Group codes are assigned by the modal valid campaign-year value; ties go to the lowest code. Numerical category codes use the labels below. Log adjustment is log(1+x), which retains zeros.
+# **Assumptions:** 1994 belongs to the first period; after-1994 begins in 1995. The Welch test uses campaign-year rows as independent observations, even though campaigns may repeat across years. Campaign-level outcomes average available yearly estimates within ID. Group codes are assigned by the modal valid campaign-year value; ties go to the lowest code. Numerical category codes use the labels below. Log adjustment is log(1+x), which retains zeros.
 #
 # %%
-# Annual estimates by final success, on log(1 + fatalities_high), with bootstrap confidence intervals.
-time_data = df.dropna(subset=["year", "fatalities_high", "success"]).copy()
-time_data["log_adjusted_fatalities"] = np.log1p(time_data["fatalities_high"])
-time_data["Outcome"] = time_data["success"].map({0: "Not successful", 1: "Successful"})
-
-fig, ax = plt.subplots(figsize=(10.5, 6.2))
-sns.lineplot(data=time_data, x="year", y="log_adjusted_fatalities", hue="Outcome",
-             hue_order=["Not successful", "Successful"], palette={"Not successful": BLUE, "Successful": RUST},
-             estimator="mean", errorbar=("ci", 95), n_boot=1000, seed=42,
-             marker="o", linewidth=2, ax=ax)
-fig.suptitle("Annual fatality estimates", x=0.08, y=0.99, ha="left", fontsize=18, fontweight="bold")
-fig.text(0.08, 0.91, "Mean log-adjusted peak fatality estimate by year and final success; shaded bands show 95% CIs",
-         ha="left", color=MUTED, fontsize=9)
-ax.set_xlabel("Campaign year")
-ax.set_ylabel("log(1 + Peak Fatality Estimate)")
-ax.legend(frameon=False, loc="center left", bbox_to_anchor=(1.02, 0.5), fontsize=8)
-ax.grid(axis="x", visible=False)
-fig.subplots_adjust(left=0.10, right=0.76, bottom=0.12, top=0.82)
-fig.savefig(OUTPUT_DIR / "01_annual_estimates_ci.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
-plt.show()
-
 # Compare campaign-year raw means and test the difference with a two-sided Welch t-test.
 year_data = df.dropna(subset=["year", "fatalities_high"]).copy()
 year_data["Period"] = np.where(year_data["year"] <= 1994, "1994 or before", "After 1994")
@@ -162,7 +141,7 @@ fig.text(0.09, 0.90, "Horizontal intervals summarize campaign-year means; test c
          ha="left", color=MUTED, fontsize=9)
 ax.grid(axis="y", visible=False)
 fig.subplots_adjust(left=0.25, right=0.95, bottom=0.14, top=0.82)
-fig.savefig(OUTPUT_DIR / "02_year_mean_ci.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
+fig.savefig(OUTPUT_DIR / "01_year_mean_ci.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
 plt.show()
 
 fig, ax = plt.subplots(figsize=(8.0, 5.3))
@@ -190,7 +169,7 @@ ax.set_xlabel("")
 ax.set_ylabel("log(1 + Peak Fatality Estimate)")
 ax.grid(axis="x", visible=False)
 fig.subplots_adjust(left=0.12, right=0.75, bottom=0.14, top=0.82)
-fig.savefig(OUTPUT_DIR / "03_year_violin.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
+fig.savefig(OUTPUT_DIR / "02_year_violin.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
 plt.show()
 
 # Build one campaign-level mean fatality outcome and modal valid category per ID.
@@ -254,7 +233,7 @@ for column, spec in category_specs.items():
     ax.tick_params(axis="x", labelsize=8, rotation=12 if len(plot_order) >= 4 else 0)
     ax.grid(axis="x", visible=False)
     fig.subplots_adjust(left=0.10, right=0.71, bottom=0.20, top=0.82)
-    fig.savefig(OUTPUT_DIR / f"04_{column}_violin.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
+    fig.savefig(OUTPUT_DIR / f"03_{column}_violin.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
     plt.show()
 
 # %% [markdown]
@@ -347,7 +326,7 @@ for (row_index, column_index), cell in table.get_celld().items():
         cell.set_facecolor(PAPER)
         cell.set_text_props(color=INK)
 fig.subplots_adjust(left=0.03, right=0.98, top=0.87, bottom=0.04)
-fig.savefig(OUTPUT_DIR / "05_pairwise_comparisons.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
+fig.savefig(OUTPUT_DIR / "04_pairwise_comparisons.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
 plt.show()
 
 # Pairwise violin comparisons: each pair is its own small panel, organized by factor.
@@ -404,7 +383,7 @@ for column, spec in category_specs.items():
              ha="left", color=MUTED, fontsize=9)
     fig.legend(handles=pair_legend, frameon=False, loc="center left", bbox_to_anchor=(0.985, 0.5), fontsize=8)
     fig.subplots_adjust(left=0.06, right=0.86, bottom=0.06, top=0.92, hspace=0.52, wspace=0.35)
-    fig.savefig(OUTPUT_DIR / f"06_pairwise_violins_{column}.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
+    fig.savefig(OUTPUT_DIR / f"05_pairwise_violins_{column}.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
     plt.show()
 
 # Number-line confidence intervals: x is the raw mean difference, y is the named pair.
@@ -441,5 +420,5 @@ for column, spec in category_specs.items():
     fig.text(0.08, 0.94, "Dots are first-minus-second mean differences; horizontal bars are 95% Welch confidence intervals",
              ha="left", color=MUTED, fontsize=9)
     fig.subplots_adjust(left=0.33, right=0.76, bottom=0.10, top=0.90)
-    fig.savefig(OUTPUT_DIR / f"07_pairwise_ci_{column}.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
+    fig.savefig(OUTPUT_DIR / f"06_pairwise_ci_{column}.png", dpi=180, bbox_inches="tight", facecolor=PAPER)
     plt.show()
